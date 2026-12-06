@@ -16,15 +16,7 @@ export default defineConfig({
     host: true,
   },
   build: {
+    // The opt-in WebGL workbench is kept in its own lazy bundle.
     chunkSizeWarningLimit: 1600,
-    rollupOptions: {
-      output: {
-        manualChunks: {
-          three: ['three'],
-          'react-three': ['@react-three/fiber', '@react-three/drei'],
-          animation: ['gsap', 'framer-motion', 'lenis'],
-        },
-      },
-    },
   },
 });
