@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://hemashree-portfolio.pages.dev/sitemap.xml

@@ -28,7 +28,7 @@ export interface Project {
   subtitle: string;
   domain: ECEDomain;
   category: string;
-  status: 'Deployed' | 'Completed' | 'Hardware Prototype' | 'Academic Simulation';
+  status: 'Deployed' | 'Completed' | 'Hardware Prototype' | 'Academic Simulation' | 'Academic Engineering Prototype';
   featured: boolean;
   order: number;
   problem: string;

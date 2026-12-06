@@ -82,3 +82,8 @@ TEST_REPORT.md
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# Vite application modules, separate from private root directories
+!/src/data/
+!/src/config/
+!/src/components/archive/

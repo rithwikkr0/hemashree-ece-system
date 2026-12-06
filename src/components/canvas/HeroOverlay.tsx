@@ -53,7 +53,7 @@ export const HeroOverlay: React.FC = () => {
             </span>
 
             {/* Interactive Magnetic Title with Cyan Light Sweep */}
-            <h1
+            <h2
               onMouseMove={handleTitleMouseMove}
               onMouseEnter={() => setIsTitleHovered(true)}
               onMouseLeave={handleTitleMouseLeave}
@@ -66,14 +66,14 @@ export const HeroOverlay: React.FC = () => {
               <span className="text-white group-hover:text-transparent group-hover:bg-clip-text group-hover:bg-gradient-to-r group-hover:from-white group-hover:via-cyan-200 group-hover:to-ece-cyan transition-all duration-300">
                 HEMASHREE B M
               </span>
-            </h1>
+            </h2>
 
             <p className="font-sans text-lg sm:text-xl md:text-2xl text-slate-200 font-light tracking-wide">
               Electronics & Communication Engineering
             </p>
 
             <p className="font-mono text-xs sm:text-sm text-ece-cyan/90 tracking-wide font-medium">
-              B.Tech ECE • Alliance University | 2024–2028 • CGPA 7.50
+              B.Tech ECE • Alliance University | 2024–2028
             </p>
           </div>
 

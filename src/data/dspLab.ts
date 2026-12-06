@@ -1,0 +1,160 @@
+// ==============================================================================
+// HEMASHREE // ECE SYSTEM - DSP LAB VERIFIED DATA & PRESETS
+// Verified Academic Source: Coursework in Signals & Systems, DSP (Alliance University)
+// ==============================================================================
+
+import { DspPreset, DspEducationalConcept } from '../types/dsp';
+
+export const DSP_PRESETS: DspPreset[] = [
+  {
+    id: 'preset-audio-vocal',
+    name: '01 // AUDIO VOCAL CLEANUP',
+    category: 'Acoustic / Speech Band',
+    description: 'Clean speech fundamental corrupted with high-frequency electromagnetic hiss and thermal noise.',
+    educationalNote: 'In audio processing, speech frequencies lie below 4 kHz. High-frequency hiss above the vocal band is attenuated using a steep Butterworth Low-Pass filter.',
+    signal: {
+      waveform: 'sine',
+      frequency: 6,
+      amplitude: 1.2,
+      phase: 0,
+      noiseLevel: 0.65,
+      noiseType: 'gaussian',
+    },
+    filter: {
+      type: 'fir',
+      filterClass: 'lowpass',
+      cutoffFreq: 12,
+      order: 4,
+      window: 'hamming',
+      damping: 0.707,
+    },
+  },
+  {
+    id: 'preset-mains-hum',
+    name: '02 // 50HZ MAINS HUM REJECTION',
+    category: 'Power Grid Telemetry',
+    description: 'Square telemetry pulses degraded by intense 50Hz electromagnetic coupling from AC power mains.',
+    educationalNote: 'AC mains radiation couples into high-impedance instrumentation wires. Filtering isolates the digital or low-frequency telemetry while suppressing power harmonics.',
+    signal: {
+      waveform: 'square',
+      frequency: 4,
+      amplitude: 1.0,
+      phase: 0,
+      noiseLevel: 0.5,
+      noiseType: 'hum_harmonic',
+    },
+    filter: {
+      type: 'iir',
+      filterClass: 'lowpass',
+      cutoffFreq: 8,
+      order: 4,
+      window: 'rectangular',
+      damping: 0.707,
+    },
+  },
+  {
+    id: 'preset-sensor-adc',
+    name: '03 // SENSOR ADC NOISE SUPPRESSION',
+    category: 'Biomedical / Industrial Sensors',
+    description: 'Analog sensor heartbeat/temperature pulse contaminated with quantization jitter and ADC noise.',
+    educationalNote: 'Microcontroller ADCs often pick up switching noise from digital buses. A linear-phase FIR filter smooths the signal without distorting phase peaks.',
+    signal: {
+      waveform: 'triangle',
+      frequency: 5,
+      amplitude: 1.4,
+      phase: 45,
+      noiseLevel: 0.45,
+      noiseType: 'gaussian',
+    },
+    filter: {
+      type: 'fir',
+      filterClass: 'lowpass',
+      cutoffFreq: 10,
+      order: 8,
+      window: 'hanning',
+      damping: 0.707,
+    },
+  },
+  {
+    id: 'preset-gibbs-phenomenon',
+    name: '04 // GIBBS RINGING & RESONANCE',
+    category: 'Filter Artifact Demonstration',
+    description: 'High-order brickwall filtering applied to a sharp square wave demonstrating ringing and overshoot.',
+    educationalNote: 'Truncating higher harmonics in the frequency domain produces time-domain ringing (Gibbs phenomenon). This showcases the physical engineering tradeoff in filter order.',
+    signal: {
+      waveform: 'square',
+      frequency: 3,
+      amplitude: 1.0,
+      phase: 0,
+      noiseLevel: 0.15,
+      noiseType: 'white',
+    },
+    filter: {
+      type: 'iir',
+      filterClass: 'lowpass',
+      cutoffFreq: 15,
+      order: 8,
+      window: 'rectangular',
+      damping: 0.95,
+    },
+  },
+];
+
+export const DSP_EDUCATIONAL_CONCEPTS: Record<string, DspEducationalConcept> = {
+  signalGenerator: {
+    id: 'signalGenerator',
+    title: 'Signal Generation & Time Domain',
+    shortSummary: 'The raw physical voltage or acoustic signal conveying information.',
+    explanation: 'Electronic sensors produce varying voltages over time: sinusoidal tones (radio/audio), square pulses (clocks/telemetry), or triangular waves (servo/sweep generators).',
+    engineeringImpact: 'Understanding fundamental frequency and harmonics allows engineers to size bandwidth and avoid signal distortion.',
+    realWorldExample: 'A smartphone microphone converting air vibrations into microvolt electrical oscillations.',
+  },
+  noiseInjection: {
+    id: 'noiseInjection',
+    title: 'Electromagnetic & Thermal Noise',
+    shortSummary: 'Unwanted stochastic variance corrupting physical electronic channels.',
+    explanation: 'Thermal agitation of electrons (Johnson-Nyquist noise), radio interference, and power supply ripple contaminate weak sensor signals.',
+    engineeringImpact: 'Signal-to-Noise Ratio (SNR) in decibels quantifies channel quality. Low SNR leads to bit errors and measurement drift.',
+    realWorldExample: 'Static hiss in FM radio or ultrasonic sensor jitter when motors switch nearby.',
+  },
+  firFilter: {
+    id: 'firFilter',
+    title: 'FIR (Finite Impulse Response) Filter',
+    shortSummary: 'A non-recursive, feedforward digital filter with guaranteed stability.',
+    explanation: 'An FIR filter calculates each output point by taking a weighted moving average of past inputs. Because there is no feedback loop, all poles are strictly at z = 0, guaranteeing absolute stability.',
+    engineeringImpact: 'Provides perfect linear phase (all frequency components experience identical time delay), preventing waveform distortion in biomedical and radar systems.',
+    realWorldExample: 'Noise cancellation in premium Bluetooth headsets and digital audio workstations.',
+  },
+  iirFilter: {
+    id: 'iirFilter',
+    title: 'IIR (Infinite Impulse Response) Filter',
+    shortSummary: 'A recursive feedback digital filter mimicking analog RLC circuits.',
+    explanation: 'An IIR filter computes outputs using past inputs AND past outputs. This feedback allows very steep attenuation with a fraction of the mathematical calculations required by FIR.',
+    engineeringImpact: 'Requires careful pole placement inside the unit circle (|p| < 1.0). If feedback is too aggressive or coefficients round off, the filter can oscillate and become unstable.',
+    realWorldExample: 'Equalizers in automotive sound systems and power grid hum filters in embedded microcontrollers.',
+  },
+  frequencyResponse: {
+    id: 'frequencyResponse',
+    title: 'Frequency Response (Bode Magnitude)',
+    shortSummary: 'Graph showing how much each frequency is passed or attenuated.',
+    explanation: 'The curve plots signal gain |H(f)| across frequencies. The -3 dB cutoff frequency marks the boundary where signal power is cut by half (50%). Beyond this point, the stopband rolls off sharply.',
+    engineeringImpact: 'Steeper slopes (e.g., -40 dB/decade for 2nd order vs -80 dB/decade for 4th order) provide sharper noise rejection but increase phase delay and circuit complexity.',
+    realWorldExample: 'Low-pass crossover filters directing deep bass to subwoofers and crisp highs to tweeters.',
+  },
+  poleZeroPlane: {
+    id: 'poleZeroPlane',
+    title: 'Complex Z-Plane & Stability',
+    shortSummary: 'The geometric compass of digital system stability and resonance.',
+    explanation: 'In discrete DSP, systems are mapped onto the complex Z-plane. The unit circle (radius = 1.0) represents continuous sinusoidal frequencies from 0 to Nyquist.',
+    engineeringImpact: 'Poles (x) amplify frequencies; zeros (o) nullify frequencies. If any pole falls outside the unit circle (|p| >= 1.0), the system outputs explosive oscillation (unstable).',
+    realWorldExample: 'Designing autopilot controllers or audio feedback suppressors to prevent acoustic howling.',
+  },
+  spectrumAnalyzer: {
+    id: 'spectrumAnalyzer',
+    title: 'Fast Fourier Transform (FFT) Spectrum',
+    shortSummary: 'Transforming time signals into their constituent frequency spectrum.',
+    explanation: 'While the oscilloscope shows "what voltage is happening right now", the FFT reveals "which frequencies make up this sound". Notice how engaging the filter collapses the noisy high-frequency bars.',
+    engineeringImpact: 'Enables engineers to identify hidden harmonic peaks, radio interference, and acoustic signatures in real time.',
+    realWorldExample: 'Speech recognition engines converting audio into phoneme frequency spectrograms.',
+  },
+};

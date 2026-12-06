@@ -150,7 +150,7 @@ export const SystemProfileSection: React.FC = () => {
                 B.Tech — Electronics & Communication Engineering
               </p>
               <p className="text-sm text-slate-400 font-mono">
-                Alliance University • 2024–2028 • CGPA 7.50 / 10
+                Alliance University • 2024–2028
               </p>
             </div>
           </div>

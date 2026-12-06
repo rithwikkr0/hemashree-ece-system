@@ -1,316 +1,161 @@
-import React, { useEffect } from 'react';
-import Lenis from 'lenis';
-import { useSystem } from './context/SystemContext';
-import { SystemHUDFrame } from './components/layout/SystemHUDFrame';
-import { NavHUD } from './components/navigation/NavHUD';
-import { HeroCanvas } from './components/canvas/HeroCanvas';
-import { ProjectExperience } from './components/projects/ProjectExperience';
-import { HUDPanel } from './components/common/HUDPanel';
-import { SystemBadge } from './components/common/SystemBadge';
-import { StatusIndicator } from './components/common/StatusIndicator';
-import { LAB_STATIONS_DATA } from './data/labStations';
-import { PROJECTS_DATA } from './data/projects';
-import { DspInlineSection } from './components/dsp/DspInlineSection';
-import { SystemProfileSection } from './components/profile/SystemProfileSection';
-import { SystemCapabilitiesSection } from './components/skills/SystemCapabilitiesSection';
-import { MissionControlSection } from './components/missions/MissionControlSection';
-import { ArchiveCredentialsSection } from './components/archive/ArchiveCredentialsSection';
-import { TransmissionSection } from './components/transmission/TransmissionSection';
-import { EngineeringCompanionBot } from './components/common/EngineeringCompanionBot';
-import { SectionDivider } from './components/common/SectionDivider';
-import { 
-  Cpu, 
-  CheckCircle2, 
-  Activity, 
-  ExternalLink,
-  Github,
-  Wrench,
-  Radio,
-  Sliders,
-  Zap,
-  Smartphone,
-  Sun,
-  Eye,
-  ArrowRight,
-  Play
-} from 'lucide-react';
+import React, { lazy, Suspense, useEffect, useState } from 'react';
+import { ArrowDown, ArrowUpRight, Download, Github, Linkedin, Menu, X } from 'lucide-react';
+import { caseStudies, contact, credentials, additional, type CaseStudy } from './content/portfolio';
+import './portfolio.css';
 
-export const App: React.FC = () => {
-  const { 
-    isBooting,
-    skipIntro, 
-    reducedMotion,
-    selectStation,
-    inspectObject,
-    selectedProjectId,
-    setSelectedProjectId,
-    triggerAudio 
-  } = useSystem();
+const Workbench = lazy(() => import('./components/PortfolioWorkbench'));
+const nav = [
+  ['Projects', '#projects'], ['About', '#profile'], ['Skills', '#skills'],
+  ['Credentials', '#archive'], ['Contact', '#transmission'],
+];
+const resume = '/assets/resume/Hemashree_BM_ECE_Resume.pdf';
 
-  // Escape key listener to exit project experience, skip intro, or reset inspection
+function External({ href, children, className }: { href: string; children: React.ReactNode; className?: string }) {
+  return <a className={className} href={href} target="_blank" rel="noopener noreferrer">{children}<ArrowUpRight size={15} aria-hidden="true" /></a>;
+}
+
+function ProjectCard({ project }: { project: CaseStudy }) {
+  return <article className="case-study">
+    {project.image && <img className="case-image" src={project.image} loading="lazy" decoding="async"
+      width={800} height={390} alt={project.alt} />}
+    <div className="case-content">
+      <div className="case-meta"><span>{project.domain}</span><span>{project.status}</span></div>
+      <h3>{project.name}</h3>
+      <p>{project.summary}</p>
+      <p className="case-evidence">{project.result}</p>
+      <p className="case-course"><strong>Coursework</strong> {project.course}</p>
+      <ul className="tech-list" aria-label="Technologies">{project.stack.map(value => <li key={value}>{value}</li>)}</ul>
+      <div className="case-links">
+        <External href={project.repo}>GitHub<span className="portfolio-sr-only"> for {project.name}</span></External>
+        <External href={project.evidence}>Test evidence<span className="portfolio-sr-only"> for {project.name}</span></External>
+      </div>
+    </div>
+  </article>;
+}
+
+export default function Portfolio() {
+  const [open, setOpen] = useState(false);
+  const [lab, setLab] = useState(() => window.location.hash === '#signals');
+
   useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        if (selectedProjectId) {
-          triggerAudio('click');
-          setSelectedProjectId(null);
-        } else if (isBooting) {
-          skipIntro();
-        } else {
-          inspectObject(null);
-        }
+    if (!open) return;
+    const close = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setOpen(false);
+        document.getElementById('portfolio-menu-button')?.focus();
       }
     };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [selectedProjectId, isBooting, skipIntro, inspectObject, setSelectedProjectId, triggerAudio]);
+    window.addEventListener('keydown', close);
+    return () => window.removeEventListener('keydown', close);
+  }, [open]);
 
-  // Setup Lenis smooth scrolling
-  useEffect(() => {
-    if (reducedMotion || selectedProjectId) return;
-    const lenis = new Lenis({
-      duration: 1.2,
-      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-      touchMultiplier: 2,
-      infinite: false,
-    });
-
-    function raf(time: number) {
-      lenis.raf(time);
-      requestAnimationFrame(raf);
-    }
-    const rafId = requestAnimationFrame(raf);
-
-    return () => {
-      cancelAnimationFrame(rafId);
-      lenis.destroy();
-    };
-  }, [reducedMotion, selectedProjectId]);
-
-  const handleStationFocus = (stationId: any) => {
-    triggerAudio('click');
-    selectStation(stationId);
-    const canvasElement = document.getElementById('core');
-    if (canvasElement) {
-      canvasElement.scrollIntoView({ behavior: 'smooth' });
-    }
-  };
-
-  const handleLaunchProject = (projectId: string) => {
-    triggerAudio('boot');
-    setSelectedProjectId(projectId);
-  };
-
-  const getStationIcon = (id: string) => {
-    switch (id) {
-      case 'embedded': return Cpu;
-      case 'sensor': return Activity;
-      case 'rf': return Radio;
-      case 'dsp': return Sliders;
-      case 'iot': return Zap;
-      case 'ai-mobile': return Smartphone;
-      case 'power': return Sun;
-      default: return Wrench;
-    }
-  };
-
-  return (
-    <SystemHUDFrame>
-      <NavHUD />
-
-      {/* COMPANION NAVIGATION BOT */}
-      <EngineeringCompanionBot />
-
-      {/* PHASE 4: FULL-SCREEN 3D INTERACTIVE PROJECT EXPERIENCE (ON-DEMAND MODAL) */}
-      {selectedProjectId && <ProjectExperience />}
-
-      {/* PHASE 2 & 3: 3D HERO CANVAS & INTERACTIVE ECE LABORATORY */}
-      <section id="core" className="relative w-full h-[100vh] min-h-[640px]">
-        <HeroCanvas />
+  return <div className="portfolio">
+    <a className="skip-link" href="#main">Skip to content</a>
+    <header className="portfolio-header">
+      <div className="portfolio-wrap portfolio-header-inner">
+        <a className="brand" href="#core" aria-label="Hemashree B M, home">Hemashree B M</a>
+        <button type="button" className="nav-toggle" id="portfolio-menu-button" aria-label={open ? 'Close navigation' : 'Open navigation'}
+          aria-expanded={open} aria-controls="portfolio-navigation" onClick={() => setOpen(!open)}>{open ? <X /> : <Menu />}</button>
+        <nav id="portfolio-navigation" aria-label="Primary" className={open ? 'portfolio-nav is-open' : 'portfolio-nav'}>
+          {nav.map(([label, href]) => <a key={href} href={href} onClick={() => setOpen(false)}>{label}</a>)}
+        </nav>
+      </div>
+    </header>
+    <main id="main">
+      <section id="core" className="portfolio-hero">
+        <div className="portfolio-wrap hero-grid">
+          <div>
+            <p className="section-label">Engineering portfolio</p>
+            <h1>Hemashree B M</h1>
+            <p className="hero-role">ECE undergraduate · Embedded systems and robotics</p>
+            <p className="hero-summary">I’m studying Electronics and Communication Engineering at Alliance University. This portfolio documents firmware, digital design and signal-analysis projects with reproducible tests and simulations.</p>
+            <div className="hero-links">
+              <a className="primary-action" href="#projects">Explore projects <ArrowDown size={16} aria-hidden="true" /></a>
+              <a className="secondary-action" href={resume} download>Download ECE resume <Download size={16} aria-hidden="true" /></a>
+            </div>
+          </div>
+          <figure className="hero-evidence">
+            <img src="/assets/ece/railguard-hdl.webp" width="880" height="320" fetchPriority="high"
+              alt="GHDL timing trace of approach, departure, barrier and fault signals" />
+            <figcaption>RailGuard-HDL · GHDL simulation waveform</figcaption>
+          </figure>
+        </div>
       </section>
 
-      {/* MAIN EDITORIAL CONTENT FLOW */}
-      <div className="relative pt-16 pb-32 px-6 sm:px-8 max-w-6xl mx-auto space-y-32">
-        
-        {/* SECTION 02: SYSTEM PROFILE (PHASE 6) */}
-        <SystemProfileSection />
+      <section id="projects" className="portfolio-wrap portfolio-section" aria-labelledby="projects-title">
+        <p className="section-label">ECE projects</p>
+        <h2 id="projects-title">Featured engineering work</h2>
+        <div className="case-grid">{caseStudies.slice(0, 6).map(project => <ProjectCard key={project.name} project={project} />)}</div>
+        <h2 id="rf-projects" className="secondary-heading">Communications and RF</h2>
+        <div className="case-grid case-grid-two">{caseStudies.slice(6).map(project => <ProjectCard key={project.name} project={project} />)}</div>
+      </section>
 
-        <SectionDivider variant="circuit" />
-
-        {/* SYSTEM CAPABILITIES & SKILLS TAXONOMY (PHASE 6) */}
-        <SystemCapabilitiesSection />
-
-        <SectionDivider variant="waveform" />
-
-        {/* SECTION 03: HARDWARE // LAB DIRECTORY */}
-        <section id="lab" className="scroll-mt-24 space-y-8">
-          <div className="space-y-2">
-            <span className="font-mono text-xs text-ece-cyan tracking-widest uppercase">
-              WORKBENCHES • 7 STATIONS
-            </span>
-            <h2 className="font-tech text-3xl sm:text-4xl font-extrabold uppercase text-white">
-              ECE LABORATORY
-            </h2>
-            <p className="font-sans text-sm sm:text-base text-slate-300 max-w-2xl leading-relaxed">
-              Real verified engineering coursework, microcontrollers, sensors, RF hardware, and signal architectures. Select any station to navigate the 3D laboratory bench.
-            </p>
+      <section id="profile" className="portfolio-section portfolio-tint" aria-labelledby="profile-title">
+        <div className="portfolio-wrap portfolio-split">
+          <div>
+            <p className="section-label">About</p>
+            <h2 id="profile-title">Education and experience</h2>
+            <p>My interests include microcontroller interfaces, fault diagnostics, robotic kinematics, digital logic and DSP. The project records distinguish host checks, firmware cross-builds and simulator results.</p>
           </div>
+          <dl className="record-list">
+            <div><dt>B.Tech, Electronics and Communication Engineering</dt><dd>Alliance University, Bengaluru · 2024–2028</dd></div>
+            <div><dt>IoT and Robotics Intern</dt><dd>Zaalima Development Pvt. Ltd. · Remote · October 2026–present</dd></div>
+          </dl>
+        </div>
+      </section>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-            {LAB_STATIONS_DATA.map((station) => {
-              const Icon = getStationIcon(station.id);
-              return (
-                <div
-                  key={station.id}
-                  className="p-5 bg-black/40 hover:bg-black/70 border border-white/10 hover:border-white/30 rounded-2xl transition-all duration-300 flex flex-col justify-between space-y-4 group"
-                >
-                  <div className="space-y-2">
-                    <div className="flex items-center justify-between">
-                      <div className="w-8 h-8 rounded-lg bg-white/5 flex items-center justify-center text-ece-cyan group-hover:bg-white/10 transition-colors">
-                        <Icon className="w-4 h-4" />
-                      </div>
-                      <span className="font-mono text-[10px] text-slate-500">
-                        BENCH 0{station.stationNumber}
-                      </span>
-                    </div>
+      <section id="skills" className="portfolio-wrap portfolio-section" aria-labelledby="skills-title">
+        <p className="section-label">Technical skills</p>
+        <h2 id="skills-title">Coursework and project tools</h2>
+        <dl className="skill-grid">
+          <div><dt>Embedded systems</dt><dd>Embedded C/C++, Arduino Uno, ESP32, PlatformIO, ADC, GPIO and serial telemetry</dd></div>
+          <div><dt>Digital logic and electronics</dt><dd>VHDL, GHDL, finite-state machines, CMOS circuits and ngspice</dd></div>
+          <div><dt>DSP and communications</dt><dd>MATLAB fundamentals, GNU Octave, FIR/IIR filters, FFT, AM, ASK and BPSK</dd></div>
+          <div><dt>RF and engineering analysis</dt><dd>Transmission-line fundamentals, impedance matching, Python and numerical checks</dd></div>
+        </dl>
+      </section>
 
-                    <h3 className="font-tech text-base font-bold text-white uppercase pt-1">
-                      {station.name}
-                    </h3>
-                    <p className="font-sans text-xs text-slate-400 line-clamp-2">
-                      {station.description}
-                    </p>
-                  </div>
+      <section id="missions" className="portfolio-section portfolio-tint" aria-labelledby="other-title">
+        <div className="portfolio-wrap">
+          <p className="section-label">Other projects</p>
+          <h2 id="other-title">Academic and software work</h2>
+          <div className="additional-grid">{additional.map(project => <article key={project.name}>
+            <h3>{project.name}</h3><p>{project.summary}</p>
+            <div className="case-links">{project.links.map(link => <External key={link.href} href={link.href}>{link.label}</External>)}</div>
+          </article>)}</div>
+        </div>
+      </section>
 
-                  <button
-                    onClick={() => handleStationFocus(station.id)}
-                    className="w-full py-2 bg-white/5 hover:bg-white/15 text-white border border-white/10 hover:border-white/30 rounded-xl text-xs font-mono font-medium transition-all flex items-center justify-center gap-1.5"
-                  >
-                    <Eye className="w-3.5 h-3.5 text-ece-cyan" />
-                    <span>FOCUS 3D BENCH</span>
-                  </button>
-                </div>
-              );
-            })}
+      <section id="lab" className="portfolio-wrap portfolio-section" aria-labelledby="lab-title">
+        <p className="section-label">Interactive lab</p>
+        <h2 id="lab-title">Explore the original workbench</h2>
+        <p className="section-intro">The optional 3D lab and DSP controls are interactive demonstrations. The project cards link to the separate test evidence.</p>
+        <button className="secondary-action" type="button" aria-expanded={lab} aria-controls="portfolio-workbench" onClick={() => setLab(!lab)}>
+          {lab ? 'Close the interactive lab' : 'Open the interactive lab'}
+        </button>
+        <div id="portfolio-workbench" hidden={!lab} className="workbench-panel">
+          {lab && <Suspense fallback={<p role="status">Loading the interactive lab…</p>}><Workbench /></Suspense>}
+        </div>
+      </section>
+
+      <section id="archive" className="portfolio-section portfolio-tint" aria-labelledby="archive-title">
+        <div className="portfolio-wrap portfolio-split">
+          <div><p className="section-label">Credentials and events</p><h2 id="archive-title">Selected learning</h2>
+            <p>DreamFlow Buildathon 2025 · Finisher, as recorded in the career master.</p>
           </div>
-        </section>
-
-        <SectionDivider variant="circuit" />
-
-        {/* SECTION 04: PROJECT ARCHITECTURE & 3D INTERACTIVE EXPERIENCES */}
-        <section id="projects" className="scroll-mt-24 space-y-8">
-          <div className="space-y-2">
-            <span className="font-mono text-xs text-ece-cyan tracking-widest uppercase">
-              PORTFOLIO INDEX • 8 SYSTEMS
-            </span>
-            <h2 className="font-tech text-3xl sm:text-4xl font-extrabold uppercase text-white">
-              FEATURED PROJECTS
-            </h2>
-            <p className="font-sans text-sm sm:text-base text-slate-300 max-w-2xl leading-relaxed">
-              Explore each engineering project in an interactive 3D simulation with dynamic input-process-output loops, parameter controls, and architecture walkthroughs.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {PROJECTS_DATA.map((project) => (
-              <div
-                key={project.id}
-                className="p-6 sm:p-7 bg-black/40 hover:bg-black/70 border border-white/10 hover:border-white/25 rounded-2xl transition-all duration-300 flex flex-col justify-between space-y-5 group"
-              >
-                <div className="space-y-3">
-                  <div className="flex items-center justify-between">
-                    <span className="font-mono text-xs text-ece-cyan tracking-wider">
-                      {project.domain}
-                    </span>
-                    <span className="font-mono text-[10px] text-slate-500">
-                      PRJ 0{project.order}
-                    </span>
-                  </div>
-
-                  <h3 className="font-tech text-xl sm:text-2xl font-bold text-white uppercase group-hover:text-white transition-colors">
-                    {project.title}
-                  </h3>
-
-                  <p className="font-sans text-sm text-slate-300 leading-relaxed">
-                    {project.subtitle}
-                  </p>
-
-                  {/* Clean Technologies */}
-                  <div className="flex flex-wrap gap-1.5 pt-1">
-                    {project.techStack.slice(0, 5).map((tech) => (
-                      <span
-                        key={tech}
-                        className="px-2.5 py-0.5 bg-white/5 border border-white/10 rounded-full font-mono text-[11px] text-slate-400"
-                      >
-                        {tech}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Clean Actions */}
-                <div className="flex items-center justify-between pt-4 border-t border-white/5">
-                  <button
-                    onClick={() => handleLaunchProject(project.id)}
-                    className="px-5 py-2.5 bg-white text-black hover:bg-slate-200 font-sans font-semibold text-xs tracking-wider uppercase rounded-full transition-all flex items-center gap-2 shadow-[0_0_12px_rgba(255,255,255,0.15)] hover:shadow-[0_0_20px_rgba(255,255,255,0.3)] hover:scale-[1.02] active:scale-[0.98]"
-                  >
-                    <span>EXPLORE →</span>
-                  </button>
-
-                  <div className="flex items-center gap-3 font-mono text-xs">
-                    {project.links.github && (
-                      <a
-                        href={project.links.github}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="text-slate-400 hover:text-white flex items-center gap-1 transition-colors"
-                      >
-                        <Github className="w-3.5 h-3.5" />
-                        <span>CODE</span>
-                      </a>
-                    )}
-                    {project.links.live && (
-                      <a
-                        href={project.links.live}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="text-ece-cyan hover:text-cyan-300 flex items-center gap-1 transition-colors"
-                      >
-                        <span>LIVE</span>
-                        <ExternalLink className="w-3 h-3" />
-                      </a>
-                    )}
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        <SectionDivider variant="waveform" />
-
-        {/* SECTION 05: SIGNALS // DSP INTERACTIVE ENVIRONMENT (PHASE 5) */}
-        <DspInlineSection />
-
-        <SectionDivider variant="signal" />
-
-        {/* SECTION 06: MISSIONS // HACKATHON & FIELD MISSIONS (PHASE 6) */}
-        <MissionControlSection />
-
-        <SectionDivider variant="minimal" />
-
-        {/* SECTION 07: ARCHIVE // CREDENTIALS & ACADEMIC DOSSIER (PHASE 6) */}
-        <ArchiveCredentialsSection />
-
-        <SectionDivider variant="waveform" />
-
-        {/* SECTION 08: TRANSMISSION // DIRECT COMMUNICATIONS (PHASE 6) */}
-        <TransmissionSection />
-
+          <dl className="record-list">{credentials.map(item => <div key={item.title}><dt>{item.title}</dt><dd>{item.issuer}</dd></div>)}</dl>
+        </div>
+      </section>
+    </main>
+    <footer id="transmission" className="portfolio-footer">
+      <div className="portfolio-wrap portfolio-split">
+        <div><p className="section-label">Contact</p><h2>Connect with Hemashree</h2><a href={'mailto:' + contact.email}>{contact.email}</a></div>
+        <div className="footer-links">
+          <a href={contact.github} target="_blank" rel="noopener noreferrer"><Github size={17} aria-hidden="true" /> GitHub</a>
+          <a href={contact.linkedin} target="_blank" rel="noopener noreferrer"><Linkedin size={17} aria-hidden="true" /> LinkedIn</a>
+          <a href={resume} download><Download size={17} aria-hidden="true" /> ECE resume</a>
+        </div>
       </div>
-
-    </SystemHUDFrame>
-  );
-};
-
-export default App;
+    </footer>
+  </div>;
+}
