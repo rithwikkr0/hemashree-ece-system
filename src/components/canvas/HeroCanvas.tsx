@@ -13,8 +13,9 @@ import { ASSET_PATHS, FALLBACK_HOLOGRAM_PORTRAIT } from '../../config/assets';
 import { Hero3DEnvironment } from './Hero3DEnvironment';
 
 export const HeroCanvas: React.FC = () => {
-  const { bootStage, isBooting, performanceMode, labViewMode, selectedStationId } = useSystem();
+  const { bootStage, isBooting, performanceMode, labViewMode, selectedStationId, selectedProjectId } = useSystem();
   const [webGLSupported, setWebGLSupported] = useState(true);
+  const isLabFocused = selectedStationId !== null || labViewMode !== 'LAB_OVERVIEW';
 
   // Check WebGL availability on mount
   useEffect(() => {
@@ -56,15 +57,15 @@ export const HeroCanvas: React.FC = () => {
   );
 
   return (
-    <div className="relative w-full h-[100vh] min-h-[640px] bg-ece-bg overflow-hidden">
+    <div className={`relative w-full h-[100dvh] bg-ece-bg overflow-hidden ${isLabFocused ? '' : 'min-h-[640px]'}`}>
       {/* 2D Boot HUD Overlay (Active during boot sequence) */}
       <BootHUDOverlay stage={bootStage} />
 
       {/* 2D Hero Typography Overlay (Active when viewing lab overview without station focus) */}
-      {!isBooting && labViewMode === 'LAB_OVERVIEW' && !selectedStationId && <HeroOverlay />}
+      {!isBooting && !isLabFocused && <HeroOverlay />}
 
       {/* 2D Lab HUD & Station Navigation Dock (Active ONLY when a station is focused or inspected) */}
-      {!isBooting && (selectedStationId !== null || labViewMode !== 'LAB_OVERVIEW') && <LabHUDOverlay />}
+      {!isBooting && isLabFocused && <LabHUDOverlay />}
 
       {/* Veo Cinematic Boot Background Texture Layer (Muted, non-blocking, subtle opacity) */}
       {isBooting && (
@@ -85,6 +86,7 @@ export const HeroCanvas: React.FC = () => {
       {webGLSupported ? (
         <WebGLBoundary fallback={fallback2D}>
           <Canvas
+            frameloop={selectedProjectId ? 'never' : 'always'}
             camera={{ position: [0, -0.8, 2.8], fov: 45 }}
             dpr={dpr as [number, number]}
             gl={{
@@ -97,7 +99,7 @@ export const HeroCanvas: React.FC = () => {
             <Suspense fallback={null}>
               {isBooting ? (
                 <CinematicBootDirector />
-              ) : (selectedStationId !== null || labViewMode !== 'LAB_OVERVIEW') ? (
+              ) : isLabFocused ? (
                 <>
                   <ambientLight intensity={0.4} />
                   <directionalLight

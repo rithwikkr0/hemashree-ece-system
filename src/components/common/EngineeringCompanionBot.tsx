@@ -5,7 +5,7 @@ import { X, Sparkles, ArrowRight, ExternalLink } from 'lucide-react';
 import clsx from 'clsx';
 
 export const EngineeringCompanionBot: React.FC = () => {
-  const { isBooting, reducedMotion, triggerAudio } = useSystem();
+  const { isBooting, reducedMotion, triggerAudio, labViewMode, selectedStationId } = useSystem();
   const [isOpen, setIsOpen] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
 
@@ -31,7 +31,12 @@ export const EngineeringCompanionBot: React.FC = () => {
   };
 
   return (
-    <div className="fixed bottom-[calc(6rem+env(safe-area-inset-bottom))] right-5 lg:bottom-7 lg:right-7 z-40 select-none pointer-events-auto">
+    <div className={clsx(
+      'fixed right-5 lg:bottom-7 lg:right-7 z-40 select-none pointer-events-auto',
+      selectedStationId || labViewMode !== 'LAB_OVERVIEW'
+        ? 'bottom-[calc(9rem+env(safe-area-inset-bottom))]'
+        : 'bottom-[calc(6rem+env(safe-area-inset-bottom))]',
+    )}>
       {/* Small Clean Pop-up Navigation Menu */}
       {isOpen && (
         <div className="absolute bottom-full right-0 mb-3 w-64 p-4 bg-ece-obsidian/95 backdrop-blur-xl border border-white/20 rounded-2xl shadow-[0_12px_40px_rgba(0,0,0,0.85)] animate-fade-in space-y-3">

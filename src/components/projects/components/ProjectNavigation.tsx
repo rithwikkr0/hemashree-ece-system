@@ -1,7 +1,7 @@
 import React, { useEffect } from 'react';
 import { INTERACTIVE_PROJECTS } from '../../../data/projects';
 import { useSystem } from '../../../context/SystemContext';
-import { ChevronLeft, ChevronRight, X, ArrowLeft } from 'lucide-react';
+import { ChevronLeft, ChevronRight, ArrowLeft } from 'lucide-react';
 
 interface ProjectNavigationProps {
   currentProjectIndex: number;
@@ -20,24 +20,24 @@ export const ProjectNavigation: React.FC<ProjectNavigationProps> = ({
   const total = INTERACTIVE_PROJECTS.length;
   const currentProject = INTERACTIVE_PROJECTS[currentProjectIndex];
 
-  // Keyboard navigation: Left/Right arrows, Escape to exit
+  // Leave the arrow keys to range and text inputs when they have focus.
   useEffect(() => {
     if (suspendShortcuts) return;
     const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.defaultPrevented || (e.target instanceof HTMLElement && e.target.closest('input, select, textarea, [contenteditable]'))) return;
       if (e.key === 'ArrowLeft') {
+        e.preventDefault();
         triggerAudio('click');
         onNavigate((currentProjectIndex - 1 + total) % total);
       } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
         triggerAudio('click');
         onNavigate((currentProjectIndex + 1) % total);
-      } else if (e.key === 'Escape') {
-        triggerAudio('click');
-        onExit();
       }
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [suspendShortcuts, currentProjectIndex, onNavigate, onExit, total, triggerAudio]);
+  }, [suspendShortcuts, currentProjectIndex, onNavigate, total, triggerAudio]);
 
   const handlePrev = () => {
     triggerAudio('click');
@@ -52,20 +52,20 @@ export const ProjectNavigation: React.FC<ProjectNavigationProps> = ({
   return (
     <>
       {/* Top Header Navigation Bar */}
-      <div className="absolute top-4 left-4 right-4 z-40 flex items-center justify-between pointer-events-auto select-none">
+      <div className="relative z-10 flex shrink-0 items-center justify-between gap-1.5 border-b border-white/10 px-3 py-3 select-none sm:gap-3 sm:px-6">
         {/* Return to Lab */}
         <button
           onClick={onExit}
-          className="flex items-center gap-2 px-3 py-1.5 bg-black/80 hover:bg-ece-cyan/20 border border-ece-cyan/40 hover:border-ece-cyan text-ece-cyan rounded font-mono text-xs transition-all shadow-[0_0_15px_rgba(0,0,0,0.8)]"
-          title="Return to ECE Laboratory (Esc)"
+          className="flex min-h-10 shrink-0 items-center gap-1.5 px-2 sm:px-3 bg-black/80 hover:bg-ece-cyan/20 border border-ece-cyan/40 hover:border-ece-cyan text-ece-cyan rounded font-mono text-xs transition-all shadow-[0_0_15px_rgba(0,0,0,0.8)]"
+          title="Close project (Esc)"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
-          <span>RETURN TO LAB</span>
+          <span>CLOSE</span>
           <kbd className="hidden sm:inline px-1 py-0.2 bg-white/10 rounded text-[9px] text-slate-400">ESC</kbd>
         </button>
 
         {/* Project Step Counter */}
-        <div className="flex items-center gap-2 px-3 py-1 bg-black/80 border border-white/10 rounded font-mono text-xs text-white">
+        <div className="flex min-w-0 items-center gap-1 px-1.5 py-1 bg-black/80 border border-white/10 rounded font-mono text-[10px] text-white whitespace-nowrap sm:gap-2 sm:px-3 sm:text-xs">
           <span className="text-ece-cyan font-bold">PROJECT {String(currentProjectIndex + 1).padStart(2, '0')}</span>
           <span className="text-slate-500">/</span>
           <span className="text-slate-400">{String(total).padStart(2, '0')}</span>
@@ -76,10 +76,10 @@ export const ProjectNavigation: React.FC<ProjectNavigationProps> = ({
         </div>
 
         {/* Next / Prev Controls */}
-        <div className="flex items-center gap-1.5 font-mono text-xs">
+        <div className="flex shrink-0 items-center gap-1 font-mono text-xs">
           <button
             onClick={handlePrev}
-            className="flex items-center gap-1 px-2.5 py-1.5 bg-black/80 hover:bg-white/10 border border-white/10 hover:border-white/30 text-slate-300 hover:text-white rounded transition-colors"
+            className="flex min-h-10 items-center gap-1 px-2 sm:px-2.5 bg-black/80 hover:bg-white/10 border border-white/10 hover:border-white/30 text-slate-300 hover:text-white rounded transition-colors"
             title="Previous Project (Arrow Left)"
           >
             <ChevronLeft className="w-4 h-4" />
@@ -87,7 +87,7 @@ export const ProjectNavigation: React.FC<ProjectNavigationProps> = ({
           </button>
           <button
             onClick={handleNext}
-            className="flex items-center gap-1 px-2.5 py-1.5 bg-black/80 hover:bg-ece-cyan/20 border border-ece-cyan/40 hover:border-ece-cyan text-ece-cyan rounded transition-colors"
+            className="flex min-h-10 items-center gap-1 px-2 sm:px-2.5 bg-black/80 hover:bg-ece-cyan/20 border border-ece-cyan/40 hover:border-ece-cyan text-ece-cyan rounded transition-colors"
             title="Next Project (Arrow Right)"
           >
             <span className="hidden sm:inline">NEXT</span>

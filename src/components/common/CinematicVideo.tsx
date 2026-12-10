@@ -41,7 +41,8 @@ export const CinematicVideo: React.FC<CinematicVideoProps> = ({
 
   const [hasError, setHasError] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
-  const [isLoaded, setIsLoaded] = useState(false);
+  const [requestedPlayback, setRequestedPlayback] = useState(false);
+  const showVideo = !hasError && (!reducedMotion || requestedPlayback);
 
   // Default procedural poster if custom poster not specified
   const effectivePoster = poster || generateProceduralVideoPoster(fallbackCode, fallbackTitle);
@@ -52,10 +53,7 @@ export const CinematicVideo: React.FC<CinematicVideoProps> = ({
     const container = containerRef.current;
     if (!video || !container) return;
 
-    if (reducedMotion) {
-      video.pause();
-      return;
-    }
+    if (reducedMotion) return;
 
     const observer = new IntersectionObserver(
       (entries) => {
@@ -82,7 +80,10 @@ export const CinematicVideo: React.FC<CinematicVideoProps> = ({
 
   const handlePlayToggle = () => {
     const video = videoRef.current;
-    if (!video) return;
+    if (!video) {
+      setRequestedPlayback(true);
+      return;
+    }
 
     if (video.paused) {
       video.play().then(() => setIsPlaying(true)).catch(() => {});
@@ -101,18 +102,17 @@ export const CinematicVideo: React.FC<CinematicVideoProps> = ({
         className
       )}
     >
-      {!hasError && !reducedMotion ? (
+      {showVideo ? (
         <video
           ref={videoRef}
           src={src}
           poster={effectivePoster}
-          autoPlay={autoPlay}
+          autoPlay={reducedMotion ? requestedPlayback : autoPlay}
           loop={loop}
           muted={muted}
           playsInline
           onPlay={() => setIsPlaying(true)}
           onPause={() => setIsPlaying(false)}
-          onLoadedData={() => setIsLoaded(true)}
           onEnded={onEnded}
           onError={() => setHasError(true)}
           className="w-full h-full object-cover"
@@ -149,7 +149,7 @@ export const CinematicVideo: React.FC<CinematicVideoProps> = ({
       )}
 
       {/* Manual Play/Pause Overlay Button if controls are requested and not a background */}
-      {controls && !isBackground && (
+      {controls && !isBackground && !hasError && (
         <button
           onClick={handlePlayToggle}
           className="absolute bottom-3 right-3 z-10 p-2 bg-black/80 hover:bg-ece-cyan/20 border border-ece-cyan/40 text-ece-cyan rounded-full transition-all"

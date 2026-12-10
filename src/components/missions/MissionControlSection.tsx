@@ -1,7 +1,8 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { HACKATHON_MISSIONS } from '../../data/hackathons';
 import { HackathonMission } from '../../types';
 import { useSystem } from '../../context/SystemContext';
+import { PortfolioDialog } from '../common/PortfolioDialog';
 import { 
   Compass, 
   Calendar, 
@@ -16,20 +17,14 @@ export const MissionControlSection: React.FC = () => {
   const { triggerAudio } = useSystem();
   const [selectedMission, setSelectedMission] = useState<HackathonMission | null>(null);
 
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && selectedMission) {
-        triggerAudio('click');
-        setSelectedMission(null);
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [selectedMission, triggerAudio]);
-
   const handleOpenDetail = (mission: HackathonMission) => {
     triggerAudio('click');
     setSelectedMission(mission);
+  };
+
+  const handleCloseDetail = () => {
+    triggerAudio('click');
+    setSelectedMission(null);
   };
 
   return (
@@ -64,7 +59,10 @@ export const MissionControlSection: React.FC = () => {
                 )}
               >
                 {/* Timeline Node */}
-                <div 
+                <button
+                  type="button"
+                  tabIndex={-1}
+                  aria-label={`Open ${mission.event} details`}
                   onClick={() => handleOpenDetail(mission)}
                   className="absolute left-4 md:left-1/2 -translate-x-1/2 w-4 h-4 rounded-full bg-black border-2 border-ece-cyan cursor-pointer z-20 hover:scale-125 transition-transform"
                 />
@@ -75,8 +73,7 @@ export const MissionControlSection: React.FC = () => {
                   isEven ? 'md:pr-4 md:text-right' : 'md:pl-4 md:text-left'
                 )}>
                   <div
-                    onClick={() => handleOpenDetail(mission)}
-                    className="p-6 rounded-2xl border border-white/10 hover:border-white/30 bg-black/40 hover:bg-black/70 backdrop-blur-md transition-all duration-300 cursor-pointer space-y-3 group"
+                    className="relative p-6 rounded-2xl border border-white/10 hover:border-white/30 bg-black/40 hover:bg-black/70 backdrop-blur-md transition-all duration-300 cursor-pointer space-y-3 group"
                   >
                     <div className={clsx(
                       'flex items-center gap-2 text-xs font-mono text-slate-400',
@@ -88,7 +85,17 @@ export const MissionControlSection: React.FC = () => {
                     </div>
 
                     <h3 className="font-tech text-lg sm:text-xl font-bold text-white uppercase group-hover:text-white transition-colors">
-                      {mission.event}
+                      <button
+                        type="button"
+                        aria-haspopup="dialog"
+                        onClick={() => handleOpenDetail(mission)}
+                        className={clsx(
+                          'text-left after:absolute after:inset-0 after:rounded-2xl focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-ece-cyan',
+                          isEven && 'md:text-right',
+                        )}
+                      >
+                        {mission.event}
+                      </button>
                     </h3>
 
                     <p className="font-sans text-xs sm:text-sm text-slate-300 leading-relaxed line-clamp-2">
@@ -113,10 +120,15 @@ export const MissionControlSection: React.FC = () => {
 
       {/* Detailed Modal on Selection */}
       {selectedMission && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-fade-in">
-          <div className="relative w-full max-w-xl bg-ece-obsidian border border-white/20 rounded-2xl p-6 sm:p-8 space-y-6 shadow-2xl">
+        <PortfolioDialog
+          label={selectedMission.event}
+          onClose={handleCloseDetail}
+          dismissOnBackdrop
+          className="fixed inset-0 m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-xl overflow-y-auto overscroll-contain rounded-2xl border border-white/20 bg-ece-obsidian p-0 text-ece-text shadow-2xl backdrop:bg-black/80 backdrop:backdrop-blur-md"
+        >
+          <div className="relative space-y-6 p-6 sm:p-8">
             <button
-              onClick={() => setSelectedMission(null)}
+              onClick={handleCloseDetail}
               className="absolute top-5 right-5 text-slate-400 hover:text-white transition-colors p-1"
               aria-label="Close"
             >
@@ -159,7 +171,7 @@ export const MissionControlSection: React.FC = () => {
               </div>
             )}
           </div>
-        </div>
+        </PortfolioDialog>
       )}
     </section>
   );

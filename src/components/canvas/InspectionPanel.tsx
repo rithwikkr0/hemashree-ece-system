@@ -41,8 +41,8 @@ export const InspectionPanel: React.FC = () => {
   };
 
   return (
-    <aside aria-label="Component Inspection" className="fixed bottom-0 right-0 left-0 sm:bottom-6 sm:right-6 sm:left-auto z-40 sm:max-w-md w-full p-4 pointer-events-auto animate-fade-in">
-      <div className="relative bg-ece-obsidian/95 backdrop-blur-xl border border-ece-cyan/50 p-5 rounded tech-corner-cut shadow-[0_0_35px_rgba(0,240,255,0.25)] space-y-4 font-mono text-xs max-h-[70vh] overflow-y-auto">
+    <aside aria-label="Component Inspection" className="fixed bottom-[calc(7.5rem+env(safe-area-inset-bottom))] right-0 left-0 sm:right-6 sm:left-auto lg:bottom-16 z-40 sm:max-w-md w-full px-4 pointer-events-auto animate-fade-in">
+      <div className="relative bg-ece-obsidian/95 backdrop-blur-xl border border-ece-cyan/50 p-5 rounded tech-corner-cut shadow-[0_0_35px_rgba(0,240,255,0.25)] space-y-4 font-mono text-xs max-h-[min(70dvh,calc(100dvh-11rem))] overflow-y-auto">
         {/* Tech Corner Brackets */}
         <TechCorner position="top-left" variant="cyan" size={12} />
         <TechCorner position="top-right" variant="cyan" size={12} />

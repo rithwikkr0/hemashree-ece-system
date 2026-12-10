@@ -1,14 +1,22 @@
 import { Project } from '../../../types';
 import { ProjectSummaryPanel } from './ProjectSummaryPanel';
 
-export const StaticProjectWalkthrough = ({ project }: { project: Project }) => (
-  <div className="h-full overflow-y-auto overscroll-contain px-4 pb-8 pt-20 sm:px-6">
+interface StaticProjectWalkthroughProps {
+  project: Project;
+  description?: string;
+}
+
+export const StaticProjectWalkthrough = ({
+  project,
+  description = 'The 3D scene could not load. The system flow and technical details are available below.',
+}: StaticProjectWalkthroughProps) => (
+  <div className="px-4 pb-8 pt-6 sm:px-6">
     <div className="mx-auto max-w-4xl space-y-6">
       <header className="space-y-2">
         <p className="font-mono text-xs uppercase tracking-wider text-ece-cyan">Static walkthrough</p>
         <h2 className="font-tech text-2xl font-extrabold uppercase text-white sm:text-4xl">{project.title}</h2>
         <p className="font-sans text-sm text-slate-300">{project.subtitle}</p>
-        <p className="font-sans text-sm text-slate-400">The 3D scene could not load. The system flow and technical details are available below.</p>
+        <p className="font-sans text-sm text-slate-400">{description}</p>
       </header>
 
       {project.pipeline.length > 0 && (

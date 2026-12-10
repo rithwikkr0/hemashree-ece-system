@@ -2,11 +2,12 @@ import React, { useRef, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { Html } from '@react-three/drei';
+import { ProjectSceneControls } from '../components/ProjectSceneControls';
 import { useSystem } from '../../../context/SystemContext';
 import { Mic, Cpu, Database, WifiOff } from 'lucide-react';
 import clsx from 'clsx';
 
-export const LifemateScene: React.FC = () => {
+export const LifemateScene: React.FC<{ controlsContainer: HTMLDivElement }> = ({ controlsContainer }) => {
   const { triggerAudio } = useSystem();
   const [activeMode, setActiveMode] = useState<'VOICE' | 'AI' | 'DB' | 'OFFLINE'>('VOICE');
 
@@ -175,8 +176,8 @@ export const LifemateScene: React.FC = () => {
       </points>
 
       {/* 5. Interactive Control Bar (Directly accessible above the phone) */}
-      <Html position={[0, -2.4, 0]} center distanceFactor={6} pointerEvents="auto">
-        <div className="flex items-center gap-1.5 p-1.5 bg-black/90 border border-ece-cyan/40 rounded-full backdrop-blur-xl shadow-[0_0_25px_rgba(0,0,0,0.9)] select-none">
+      <ProjectSceneControls container={controlsContainer}>
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 p-1.5 bg-black/90 border border-ece-cyan/40 rounded-full backdrop-blur-xl shadow-[0_0_25px_rgba(0,0,0,0.9)] select-none">
           <button
             onClick={() => handleModeChange('VOICE')}
             className={clsx(
@@ -229,7 +230,7 @@ export const LifemateScene: React.FC = () => {
             <span>OFFLINE MODE</span>
           </button>
         </div>
-      </Html>
+      </ProjectSceneControls>
     </group>
   );
 };

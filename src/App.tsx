@@ -55,7 +55,7 @@ export const App: React.FC = () => {
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
-        if (selectedProjectId) return;
+        if (selectedProjectId || document.querySelector('dialog[open]')) return;
         if (isBooting) {
           skipIntro();
         } else {
@@ -94,7 +94,7 @@ export const App: React.FC = () => {
     selectStation(stationId);
     const canvasElement = document.getElementById('core');
     if (canvasElement) {
-      canvasElement.scrollIntoView({ behavior: 'smooth' });
+      canvasElement.scrollIntoView({ behavior: reducedMotion ? 'instant' : 'smooth' });
     }
   };
 

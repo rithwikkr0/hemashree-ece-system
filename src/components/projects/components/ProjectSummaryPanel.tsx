@@ -23,7 +23,7 @@ export const ProjectSummaryPanel: React.FC<ProjectSummaryPanelProps> = ({ projec
   const isExpanded = inline || expanded;
 
   return (
-    <div className={inline ? 'pointer-events-auto' : 'absolute bottom-4 left-4 right-4 sm:left-6 sm:right-6 z-30 pointer-events-auto select-none'}>
+    <div>
       <div className="bg-ece-obsidian/95 backdrop-blur-xl border border-ece-cyan/40 rounded tech-corner-cut shadow-[0_0_30px_rgba(0,0,0,0.9)] max-w-4xl mx-auto overflow-hidden transition-all duration-300">
         <TechCorner position="top-left" variant="cyan" size={10} />
         <TechCorner position="top-right" variant="cyan" size={10} />
@@ -43,7 +43,7 @@ export const ProjectSummaryPanel: React.FC<ProjectSummaryPanelProps> = ({ projec
               SYS_SPEC // TECHNICAL SUMMARY
             </span>
             {!inline && (
-              <span className="hidden sm:inline text-xs text-slate-400 font-sans truncate max-w-md">
+              <span className="hidden md:inline text-xs text-slate-400 font-sans truncate max-w-md">
                 {project.title}: {project.subtitle}
               </span>
             )}

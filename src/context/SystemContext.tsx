@@ -40,8 +40,6 @@ interface SystemContextType {
   performanceMode: PerformanceMode;
   setPerformanceMode: (mode: PerformanceMode) => void;
   reducedMotion: boolean;
-  systemTime: string;
-  uptimeSeconds: number;
   selectedProjectId: string | null;
   setSelectedProjectId: (id: string | null) => void;
   
@@ -94,8 +92,6 @@ export const SystemProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   const [soundEnabled, setSoundEnabled] = useState<boolean>(false);
   const [performanceMode, setPerformanceMode] = useState<PerformanceMode>('high');
   const [reducedMotion, setReducedMotion] = useState<boolean>(false);
-  const [uptimeSeconds, setUptimeSeconds] = useState<number>(0);
-  const [systemTime, setSystemTime] = useState<string>('');
   const [selectedProjectId, setSelectedProjectId] = useState<string | null>(null);
 
   // Phase 3 Lab states
@@ -122,24 +118,6 @@ export const SystemProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         setIsBooting(false);
         setBootStage('HERO');
       }
-
-      const updateClock = () => {
-        const now = new Date();
-        setSystemTime(
-          now.toLocaleTimeString('en-US', { hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' }) + 
-          '.' + 
-          Math.floor(now.getMilliseconds() / 10).toString().padStart(2, '0')
-        );
-      };
-
-      updateClock();
-      const clockInterval = setInterval(updateClock, 50);
-      const uptimeInterval = setInterval(() => setUptimeSeconds((prev) => prev + 1), 1000);
-
-      return () => {
-        clearInterval(clockInterval);
-        clearInterval(uptimeInterval);
-      };
     }
   }, []);
 
@@ -332,8 +310,6 @@ export const SystemProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         performanceMode,
         setPerformanceMode,
         reducedMotion,
-        systemTime,
-        uptimeSeconds,
         selectedProjectId,
         setSelectedProjectId,
         labViewMode,

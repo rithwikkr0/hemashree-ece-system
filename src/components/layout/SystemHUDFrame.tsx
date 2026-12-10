@@ -17,8 +17,6 @@ const DOMAIN_SEQUENCE: ECEDomain[] = [
 export const SystemHUDFrame: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const {
     isBooting,
-    systemTime,
-    uptimeSeconds,
     soundEnabled,
     toggleSound,
     performanceMode,
@@ -33,12 +31,6 @@ export const SystemHUDFrame: React.FC<{ children: React.ReactNode }> = ({ childr
     if (performanceMode === 'high') setPerformanceMode('medium');
     else if (performanceMode === 'medium') setPerformanceMode('low');
     else setPerformanceMode('high');
-  };
-
-  const formatUptime = (seconds: number) => {
-    const mins = Math.floor(seconds / 60);
-    const secs = seconds % 60;
-    return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}s`;
   };
 
   return (

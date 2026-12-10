@@ -28,6 +28,7 @@ export const LabHUDOverlay: React.FC = () => {
   useEffect(() => {
     if (isBooting) return;
     const handleKeyDown = (e: KeyboardEvent) => {
+      if (document.querySelector('dialog[open]')) return;
       // Don't trigger if user is typing in an input
       if (['input', 'textarea'].includes((e.target as HTMLElement).tagName.toLowerCase())) return;
 
@@ -52,7 +53,7 @@ export const LabHUDOverlay: React.FC = () => {
   return (
     <>
       {/* Bottom Center: Station Navigation Dock */}
-      <div className="absolute bottom-20 md:bottom-6 left-1/2 -translate-x-1/2 z-30 pointer-events-auto select-none max-w-full px-3">
+      <div className="absolute bottom-[calc(5rem+env(safe-area-inset-bottom))] lg:bottom-6 left-1/2 -translate-x-1/2 z-30 pointer-events-auto select-none max-w-full px-3">
         <div className="flex items-center gap-1 p-1 bg-ece-obsidian/90 backdrop-blur-xl border border-ece-cyan/30 rounded-full shadow-[0_0_25px_rgba(0,0,0,0.9)] overflow-x-auto max-w-[95vw]">
           
           {/* Overview Button */}
@@ -61,6 +62,7 @@ export const LabHUDOverlay: React.FC = () => {
               triggerAudio('click');
               returnToLabOverview();
             }}
+              aria-pressed={labViewMode === 'LAB_OVERVIEW'}
             className={clsx(
               'flex items-center gap-1 px-3 py-1 rounded-full font-mono text-[10px] tracking-wider transition-all duration-200 whitespace-nowrap',
               labViewMode === 'LAB_OVERVIEW'
@@ -81,6 +83,7 @@ export const LabHUDOverlay: React.FC = () => {
             return (
               <button
                 key={station.id}
+                aria-pressed={isSelected}
                 onClick={() => {
                   triggerAudio('click');
                   selectStation(isSelected ? null : station.id);

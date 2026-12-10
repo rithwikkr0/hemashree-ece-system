@@ -2,11 +2,12 @@ import React, { useState, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { Html } from '@react-three/drei';
+import { ProjectSceneControls } from '../components/ProjectSceneControls';
 import { useSystem } from '../../../context/SystemContext';
 import { Sun, Power, Droplets, Gauge } from 'lucide-react';
 import clsx from 'clsx';
 
-export const SolarDewateringScene: React.FC = () => {
+export const SolarDewateringScene: React.FC<{ controlsContainer: HTMLDivElement }> = ({ controlsContainer }) => {
   const { triggerAudio } = useSystem();
   const [isRunning, setIsRunning] = useState(true);
   const [waterLevel, setWaterLevel] = useState(72);
@@ -115,8 +116,8 @@ export const SolarDewateringScene: React.FC = () => {
       </group>
 
       {/* 6. Interactive Dewatering Controller HUD */}
-      <Html position={[0, -2.5, 0]} center distanceFactor={5.5} pointerEvents="auto">
-        <div className="max-w-md w-[360px] p-3.5 bg-black/90 border border-amber-400/50 rounded tech-corner-cut backdrop-blur-xl shadow-[0_0_25px_rgba(251,191,36,0.2)] font-mono text-xs select-none space-y-2.5">
+      <ProjectSceneControls container={controlsContainer}>
+        <div className="max-w-md w-full p-3.5 bg-black/90 border border-amber-400/50 rounded tech-corner-cut backdrop-blur-xl shadow-[0_0_25px_rgba(251,191,36,0.2)] font-mono text-xs select-none space-y-2.5">
           <div className="flex items-center justify-between border-b border-white/10 pb-1.5 text-[10px]">
             <span className="text-amber-400 font-bold flex items-center gap-1.5">
               <Sun className="w-3.5 h-3.5" />
@@ -151,7 +152,7 @@ export const SolarDewateringScene: React.FC = () => {
             <span>{isRunning ? 'STOP SYSTEM DEWATERING' : 'START SYSTEM DEWATERING'}</span>
           </button>
         </div>
-      </Html>
+      </ProjectSceneControls>
     </group>
   );
 };

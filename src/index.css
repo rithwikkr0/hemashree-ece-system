@@ -15,6 +15,10 @@
     background-color: #05080c;
   }
 
+  html:has(dialog[open]) {
+    overflow: hidden;
+  }
+
   body {
     background-color: #05080c;
     color: #e2e8f0;

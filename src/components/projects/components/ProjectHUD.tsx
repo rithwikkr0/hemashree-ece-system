@@ -11,7 +11,7 @@ interface ProjectHUDProps {
 
 export const ProjectHUD: React.FC<ProjectHUDProps> = ({ project, onOpenCinematic }) => {
   return (
-    <div className="absolute top-16 left-4 sm:left-6 z-30 pointer-events-none select-none max-w-sm">
+    <div className="relative select-none">
       <div className="p-3.5 bg-ece-obsidian/85 backdrop-blur-md border border-ece-cyan/30 rounded tech-corner-cut-sm shadow-[0_0_20px_rgba(0,0,0,0.8)] space-y-2 font-mono text-xs">
         <div className="flex items-center justify-between border-b border-white/10 pb-1.5 gap-2">
           <div className="flex items-center gap-2">

@@ -25,7 +25,7 @@ export const ProjectPipeline: React.FC<ProjectPipelineProps> = ({
   }, [pipeline.length]);
 
   return (
-    <div className="absolute top-16 right-4 sm:right-6 z-30 pointer-events-auto select-none max-w-sm hidden md:block">
+    <div className="select-none hidden lg:block">
       <div className="p-3 bg-ece-obsidian/90 backdrop-blur-md border border-ece-cyan/30 rounded tech-corner-cut-sm shadow-[0_0_20px_rgba(0,0,0,0.8)] space-y-2 font-mono text-xs">
         <div className="flex items-center justify-between border-b border-white/10 pb-1 text-[10px]">
           <span className="text-ece-cyan font-bold flex items-center gap-1.5">
@@ -42,14 +42,16 @@ export const ProjectPipeline: React.FC<ProjectPipelineProps> = ({
           {pipeline.map((step, idx) => {
             const isActive = currentStep === idx;
             return (
-              <div
+              <button
+                type="button"
+                aria-pressed={isActive}
                 key={step.stepNumber}
                 onClick={() => {
                   setCurrentStep(idx);
                   if (onStepClick) onStepClick(idx);
                 }}
                 className={clsx(
-                  'flex items-center justify-between p-1.5 rounded border transition-all duration-200 cursor-pointer text-[10px]',
+                  'flex w-full items-center justify-between p-1.5 rounded border transition-all duration-200 text-left text-[10px]',
                   isActive
                     ? 'bg-ece-cyan/20 border-ece-cyan text-white shadow-[0_0_10px_rgba(0,240,255,0.2)]'
                     : 'bg-black/40 border-white/5 text-slate-400 hover:text-slate-200 hover:bg-white/5'
@@ -64,7 +66,7 @@ export const ProjectPipeline: React.FC<ProjectPipelineProps> = ({
                 {isActive && (
                   <span className="w-1.5 h-1.5 rounded-full bg-ece-cyan animate-ping flex-shrink-0" />
                 )}
-              </div>
+              </button>
             );
           })}
         </div>
