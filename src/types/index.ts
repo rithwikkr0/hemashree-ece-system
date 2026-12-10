@@ -28,7 +28,7 @@ export interface Project {
   subtitle: string;
   domain: ECEDomain;
   category: string;
-  status: 'Deployed' | 'Completed' | 'Hardware Prototype' | 'Academic Simulation';
+  status: 'Deployed' | 'Completed' | 'Hardware Prototype' | 'Academic Simulation' | 'Academic Engineering Prototype' | 'Software-verified' | 'Academic team project' | 'Development prototype';
   featured: boolean;
   order: number;
   problem: string;
@@ -46,7 +46,8 @@ export interface Project {
     label: string;
     value: string;
   }[];
-  modelType: 'phone' | 'satellite' | 'solar' | 'blindstick' | 'relay' | 'rf' | 'ldr' | 'dsp';
+  evidence?: { url: string; result: string; image?: string; alt?: string };
+  modelType?: 'phone' | 'satellite' | 'solar' | 'blindstick' | 'relay' | 'rf' | 'ldr' | 'dsp';
 }
 
 export interface SkillItem {

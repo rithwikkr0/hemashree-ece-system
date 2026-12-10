@@ -73,7 +73,7 @@ export const HeroOverlay: React.FC = () => {
             </p>
 
             <p className="font-mono text-xs sm:text-sm text-ece-cyan/90 tracking-wide font-medium">
-              B.Tech ECE • Alliance University | 2024–2028 • CGPA 7.50
+              B.Tech ECE • Alliance University | 2024–2028
             </p>
           </div>
 

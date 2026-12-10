@@ -1,6 +1,6 @@
 import React, { useState, Suspense } from 'react';
 import { Canvas } from '@react-three/fiber';
-import { PROJECTS_DATA } from '../../data/projects';
+import { INTERACTIVE_PROJECTS } from '../../data/projects';
 import { useSystem } from '../../context/SystemContext';
 import { ProjectNavigation } from './components/ProjectNavigation';
 import { ProjectIntro } from './components/ProjectIntro';
@@ -26,14 +26,14 @@ export const ProjectExperience: React.FC = () => {
   } = useSystem();
 
   // Find index of currently selected project
-  const initialIndex = PROJECTS_DATA.findIndex((p) => p.id === selectedProjectId || p.slug === selectedProjectId);
+  const initialIndex = INTERACTIVE_PROJECTS.findIndex((p) => p.id === selectedProjectId || p.slug === selectedProjectId);
   const [projectIndex, setProjectIndex] = useState(initialIndex >= 0 ? initialIndex : 0);
   const [showIntro, setShowIntro] = useState(false);
   const [cinematicModalId, setCinematicModalId] = useState<string | null>(null);
 
   if (!selectedProjectId) return null;
 
-  const currentProject = PROJECTS_DATA[projectIndex];
+  const currentProject = INTERACTIVE_PROJECTS[projectIndex];
 
   const getRelatedCinematicId = (id: string): string => {
     if (id === 'rf-activity-detection') return 'rfWave';
@@ -54,32 +54,32 @@ export const ProjectExperience: React.FC = () => {
 
   // Render the active 3D scene on-demand
   const renderActiveScene = () => {
-    switch (currentProject.order) {
-      case 1:
+    switch (currentProject.id) {
+      case 'lifemate-ai':
         return <LifemateScene />;
-      case 2:
+      case 'bhoomi-mitra':
         return <BhoomiMitraScene />;
-      case 3:
+      case 'solar-dewatering':
         return <SolarDewateringScene />;
-      case 4:
+      case 'smart-blind-stick':
         return <SmartBlindStickScene />;
-      case 5:
+      case 'bluetooth-home-automation':
         return <BluetoothHomeAutomationScene />;
-      case 6:
+      case 'rf-activity-detection':
         return <RfActivityDetectionScene />;
-      case 7:
+      case 'ambient-light-automation':
         return <SmartAmbientLightScene />;
-      case 8:
+      case 'digital-audio-filter-dsp':
         return <DigitalAudioFilterScene />;
       default:
-        return <LifemateScene />;
+        return null;
     }
   };
 
   const dpr = performanceMode === 'high' ? [1, 1.75] : performanceMode === 'medium' ? [1, 1.25] : [1, 1];
 
   return (
-    <div className="fixed inset-0 z-50 bg-ece-bg overflow-hidden flex flex-col justify-between">
+    <div role="dialog" aria-label={currentProject.title} className="fixed inset-0 z-50 bg-ece-bg overflow-hidden flex flex-col justify-between">
       {/* Veo Cinematic Interstitial Modal for Project */}
       {cinematicModalId && (
         <CinematicInterstitialModal
@@ -99,6 +99,7 @@ export const ProjectExperience: React.FC = () => {
 
       {/* Top Project Navigation (Prev, Next, Return to Lab) */}
       <ProjectNavigation
+        suspendShortcuts={cinematicModalId !== null}
         currentProjectIndex={projectIndex}
         onNavigate={handleNavigate}
         onExit={handleExit}

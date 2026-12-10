@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { PROJECTS_DATA } from '../../../data/projects';
+import { INTERACTIVE_PROJECTS } from '../../../data/projects';
 import { useSystem } from '../../../context/SystemContext';
 import { ChevronLeft, ChevronRight, X, ArrowLeft } from 'lucide-react';
 
@@ -7,19 +7,22 @@ interface ProjectNavigationProps {
   currentProjectIndex: number;
   onNavigate: (index: number) => void;
   onExit: () => void;
+  suspendShortcuts: boolean;
 }
 
 export const ProjectNavigation: React.FC<ProjectNavigationProps> = ({
   currentProjectIndex,
   onNavigate,
   onExit,
+  suspendShortcuts,
 }) => {
   const { triggerAudio } = useSystem();
-  const total = PROJECTS_DATA.length;
-  const currentProject = PROJECTS_DATA[currentProjectIndex];
+  const total = INTERACTIVE_PROJECTS.length;
+  const currentProject = INTERACTIVE_PROJECTS[currentProjectIndex];
 
   // Keyboard navigation: Left/Right arrows, Escape to exit
   useEffect(() => {
+    if (suspendShortcuts) return;
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'ArrowLeft') {
         triggerAudio('click');
@@ -34,7 +37,7 @@ export const ProjectNavigation: React.FC<ProjectNavigationProps> = ({
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [currentProjectIndex, onNavigate, onExit, total, triggerAudio]);
+  }, [suspendShortcuts, currentProjectIndex, onNavigate, onExit, total, triggerAudio]);
 
   const handlePrev = () => {
     triggerAudio('click');

@@ -82,3 +82,8 @@ TEST_REPORT.md
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# Website modules; the root career automation remains excluded.
+!/src/data/
+!/src/config/
+!/src/components/archive/

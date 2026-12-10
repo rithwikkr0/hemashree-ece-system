@@ -150,7 +150,7 @@ export const SystemProfileSection: React.FC = () => {
                 B.Tech — Electronics & Communication Engineering
               </p>
               <p className="text-sm text-slate-400 font-mono">
-                Alliance University • 2024–2028 • CGPA 7.50 / 10
+                Alliance University • 2024–2028
               </p>
             </div>
           </div>
@@ -158,6 +158,11 @@ export const SystemProfileSection: React.FC = () => {
           <p className="font-sans text-base text-slate-300 leading-relaxed max-w-2xl">
             Undergraduate engineer focused on hardware-software integration across embedded systems, analog & digital electronics, real-time digital signal processing, and applied edge intelligence. Combining hands-on bench prototyping with production software architectures.
           </p>
+
+          <div className="space-y-1 text-slate-300 font-sans">
+            <p className="text-lg font-medium text-white">IoT and Robotics Intern</p>
+            <p className="text-sm text-slate-400 font-mono">Zaalima Development Pvt. Ltd. • Remote • October 2026–January 2027</p>
+          </div>
 
           <div className="flex flex-wrap items-center gap-4 pt-2">
             <a

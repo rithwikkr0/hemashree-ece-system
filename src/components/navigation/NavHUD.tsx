@@ -30,7 +30,7 @@ const NAV_ITEMS: NavItem[] = [
 ];
 
 export const NavHUD: React.FC = () => {
-  const { activeSection, setActiveSection, triggerAudio } = useSystem();
+  const { activeSection, setActiveSection, triggerAudio, reducedMotion } = useSystem();
 
   const handleNavClick = (sectionId: SectionId) => {
     triggerAudio('click');
@@ -40,7 +40,7 @@ export const NavHUD: React.FC = () => {
     const targetId = sectionId === 'TRANSMISSION' ? 'transmission' : sectionId.toLowerCase();
     const targetElement = document.getElementById(targetId) || (sectionId === 'TRANSMISSION' ? document.getElementById('contact') : null);
     if (targetElement) {
-      targetElement.scrollIntoView({ behavior: 'smooth' });
+      targetElement.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth' });
     }
   };
 
@@ -58,6 +58,7 @@ export const NavHUD: React.FC = () => {
               <button
                 key={item.id}
                 onClick={() => handleNavClick(item.id)}
+                aria-current={isActive ? 'page' : undefined}
                 className={clsx(
                   'relative px-4 py-2 rounded-full text-[13px] font-mono font-medium tracking-wider transition-all duration-200 outline-none focus-visible:ring-1 focus-visible:ring-ece-cyan select-none',
                   isActive

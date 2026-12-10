@@ -51,10 +51,8 @@ export const App: React.FC = () => {
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
-        if (selectedProjectId) {
-          triggerAudio('click');
-          setSelectedProjectId(null);
-        } else if (isBooting) {
+        if (selectedProjectId) return;
+        if (isBooting) {
           skipIntro();
         } else {
           inspectObject(null);
@@ -77,9 +75,9 @@ export const App: React.FC = () => {
 
     function raf(time: number) {
       lenis.raf(time);
-      requestAnimationFrame(raf);
+      rafId = requestAnimationFrame(raf);
     }
-    const rafId = requestAnimationFrame(raf);
+    let rafId = requestAnimationFrame(raf);
 
     return () => {
       cancelAnimationFrame(rafId);
@@ -201,13 +199,13 @@ export const App: React.FC = () => {
         <section id="projects" className="scroll-mt-24 space-y-8">
           <div className="space-y-2">
             <span className="font-mono text-xs text-ece-cyan tracking-widest uppercase">
-              PORTFOLIO INDEX • 8 SYSTEMS
+              PORTFOLIO INDEX • {PROJECTS_DATA.length} SYSTEMS
             </span>
             <h2 className="font-tech text-3xl sm:text-4xl font-extrabold uppercase text-white">
               FEATURED PROJECTS
             </h2>
             <p className="font-sans text-sm sm:text-base text-slate-300 max-w-2xl leading-relaxed">
-              Explore each engineering project in an interactive 3D simulation with dynamic input-process-output loops, parameter controls, and architecture walkthroughs.
+              Explore the original interactive project walkthroughs and see test evidence for the recent ECE projects.
             </p>
           </div>
 
@@ -215,6 +213,7 @@ export const App: React.FC = () => {
             {PROJECTS_DATA.map((project) => (
               <div
                 key={project.id}
+                data-project-id={project.id}
                 className="p-6 sm:p-7 bg-black/40 hover:bg-black/70 border border-white/10 hover:border-white/25 rounded-2xl transition-all duration-300 flex flex-col justify-between space-y-5 group"
               >
                 <div className="space-y-3">
@@ -223,7 +222,7 @@ export const App: React.FC = () => {
                       {project.domain}
                     </span>
                     <span className="font-mono text-[10px] text-slate-500">
-                      PRJ 0{project.order}
+                      PRJ {String(project.order).padStart(2, '0')}
                     </span>
                   </div>
 
@@ -235,6 +234,16 @@ export const App: React.FC = () => {
                     {project.subtitle}
                   </p>
 
+                  {project.evidence && (
+                    <p className="font-sans text-sm text-slate-300 leading-relaxed">{project.evidence.result}</p>
+                  )}
+                  {!project.modelType && (
+                    <p className="font-mono text-xs text-ece-cyan">{project.status} • {project.category}</p>
+                  )}
+                  {project.evidence?.image && (
+                    <img src={project.evidence.image} alt={project.evidence.alt}
+                      className="w-full h-auto rounded-xl border border-white/10" loading="lazy" />
+                  )}
                   {/* Clean Technologies */}
                   <div className="flex flex-wrap gap-1.5 pt-1">
                     {project.techStack.slice(0, 5).map((tech) => (
@@ -249,13 +258,20 @@ export const App: React.FC = () => {
                 </div>
 
                 {/* Clean Actions */}
-                <div className="flex items-center justify-between pt-4 border-t border-white/5">
+                <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-white/5">
+                  {project.modelType ? (
                   <button
                     onClick={() => handleLaunchProject(project.id)}
                     className="px-5 py-2.5 bg-white text-black hover:bg-slate-200 font-sans font-semibold text-xs tracking-wider uppercase rounded-full transition-all flex items-center gap-2 shadow-[0_0_12px_rgba(255,255,255,0.15)] hover:shadow-[0_0_20px_rgba(255,255,255,0.3)] hover:scale-[1.02] active:scale-[0.98]"
                   >
                     <span>EXPLORE →</span>
                   </button>
+                  ) : project.evidence ? (
+                    <a href={project.evidence.url} target="_blank" rel="noopener noreferrer"
+                      className="px-5 py-2.5 bg-white text-black hover:bg-slate-200 font-sans font-semibold text-xs tracking-wider uppercase rounded-full transition-all flex items-center gap-2">
+                      Test evidence <ExternalLink className="w-3 h-3" aria-hidden="true" />
+                    </a>
+                  ) : null}
 
                   <div className="flex items-center gap-3 font-mono text-xs">
                     {project.links.github && (
@@ -266,7 +282,7 @@ export const App: React.FC = () => {
                         className="text-slate-400 hover:text-white flex items-center gap-1 transition-colors"
                       >
                         <Github className="w-3.5 h-3.5" />
-                        <span>CODE</span>
+                        <span>{project.links.github === 'https://github.com/Hemashreebm' ? 'GITHUB PROFILE' : 'CODE'}</span>
                       </a>
                     )}
                     {project.links.live && (

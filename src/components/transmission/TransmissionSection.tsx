@@ -50,10 +50,10 @@ export const TransmissionSection: React.FC = () => {
     },
     {
       id: 'resume',
-      label: 'MASTER RESUME',
-      value: 'Hemashree_BM_Master_ATS_Resume.pdf',
+      label: 'ECE RESUME',
+      value: 'Hemashree_BM_ECE_Resume.pdf',
       description: 'ATS-optimized master curriculum vitae',
-      href: ASSET_PATHS.resume.masterAtsPath,
+      href: ASSET_PATHS.resume.pdfPath,
       icon: FileText,
       isExternal: true,
       action: 'VIEW PDF →'
