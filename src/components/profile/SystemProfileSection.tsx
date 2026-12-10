@@ -11,7 +11,6 @@ import {
   Terminal,
   ExternalLink,
   FileText,
-  Github,
   Film,
   ChevronDown
 } from 'lucide-react';
@@ -173,16 +172,6 @@ export const SystemProfileSection: React.FC = () => {
             >
               <FileText className="w-3.5 h-3.5" />
               <span>VIEW RESUME</span>
-            </a>
-
-            <a
-              href={SYSTEM_PROFILE.github}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="px-5 py-2.5 bg-black/60 hover:bg-white/10 text-white font-sans font-medium text-xs tracking-wider uppercase rounded-full border border-white/20 hover:border-white/40 transition-all flex items-center gap-2"
-            >
-              <Github className="w-3.5 h-3.5" />
-              <span>GITHUB</span>
             </a>
           </div>
         </div>

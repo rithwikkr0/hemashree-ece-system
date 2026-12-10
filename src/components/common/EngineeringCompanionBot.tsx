@@ -5,7 +5,7 @@ import { X, Sparkles, ArrowRight, ExternalLink } from 'lucide-react';
 import clsx from 'clsx';
 
 export const EngineeringCompanionBot: React.FC = () => {
-  const { isBooting, triggerAudio, setActiveSection } = useSystem();
+  const { isBooting, reducedMotion, triggerAudio } = useSystem();
   const [isOpen, setIsOpen] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
 
@@ -22,26 +22,16 @@ export const EngineeringCompanionBot: React.FC = () => {
 
   if (isBooting) return null;
 
-  const handleNavigate = (targetId: string, sectionKey?: any) => {
+  const handleNavigate = (targetId: string) => {
     triggerAudio('click');
     setIsOpen(false);
-    if (sectionKey) {
-      setActiveSection(sectionKey);
-    }
-    const el = document.getElementById(targetId);
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth' });
-    }
-  };
-
-  const handleOpenResume = () => {
-    triggerAudio('click');
-    setIsOpen(false);
-    window.open(ASSET_PATHS.resume.masterAtsPath, '_blank');
+    document.getElementById(targetId)?.scrollIntoView({
+      behavior: reducedMotion ? 'instant' : 'smooth',
+    });
   };
 
   return (
-    <div className="fixed bottom-6 right-5 md:bottom-7 md:right-7 z-40 select-none pointer-events-auto">
+    <div className="fixed bottom-[calc(6rem+env(safe-area-inset-bottom))] right-5 lg:bottom-7 lg:right-7 z-40 select-none pointer-events-auto">
       {/* Small Clean Pop-up Navigation Menu */}
       {isOpen && (
         <div className="absolute bottom-full right-0 mb-3 w-64 p-4 bg-ece-obsidian/95 backdrop-blur-xl border border-white/20 rounded-2xl shadow-[0_12px_40px_rgba(0,0,0,0.85)] animate-fade-in space-y-3">
@@ -67,7 +57,7 @@ export const EngineeringCompanionBot: React.FC = () => {
 
           <div className="flex flex-col gap-1.5 pt-1">
             <button
-              onClick={() => handleNavigate('projects', 'PROJECTS')}
+              onClick={() => handleNavigate('projects')}
               className="w-full px-3 py-2 bg-white/5 hover:bg-white/10 border border-white/10 hover:border-white/25 rounded-xl text-left font-mono text-xs text-white transition-all flex items-center justify-between group"
             >
               <span>PROJECTS</span>
@@ -75,7 +65,7 @@ export const EngineeringCompanionBot: React.FC = () => {
             </button>
 
             <button
-              onClick={() => handleNavigate('lab', 'LAB')}
+              onClick={() => handleNavigate('lab')}
               className="w-full px-3 py-2 bg-white/5 hover:bg-white/10 border border-white/10 hover:border-white/25 rounded-xl text-left font-mono text-xs text-white transition-all flex items-center justify-between group"
             >
               <span>ECE LAB</span>
@@ -83,20 +73,26 @@ export const EngineeringCompanionBot: React.FC = () => {
             </button>
 
             <button
-              onClick={() => handleNavigate('signals', 'SIGNALS')}
+              onClick={() => handleNavigate('signals')}
               className="w-full px-3 py-2 bg-white/5 hover:bg-white/10 border border-white/10 hover:border-white/25 rounded-xl text-left font-mono text-xs text-white transition-all flex items-center justify-between group"
             >
               <span>DSP LAB</span>
               <ArrowRight className="w-3 h-3 text-ece-cyan group-hover:translate-x-0.5 transition-transform" />
             </button>
 
-            <button
-              onClick={handleOpenResume}
+            <a
+              href={ASSET_PATHS.resume.pdfPath}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => {
+                triggerAudio('click');
+                setIsOpen(false);
+              }}
               className="w-full px-3 py-2 bg-ece-cyan/10 hover:bg-ece-cyan/20 border border-ece-cyan/30 rounded-xl text-left font-mono text-xs text-ece-cyan transition-all flex items-center justify-between group"
             >
-              <span>MASTER RESUME</span>
+              <span>VIEW ECE RESUME</span>
               <ExternalLink className="w-3 h-3 text-ece-cyan group-hover:translate-x-0.5 transition-transform" />
-            </button>
+            </a>
           </div>
         </div>
       )}
@@ -113,11 +109,12 @@ export const EngineeringCompanionBot: React.FC = () => {
         }}
         onMouseLeave={() => setIsHovered(false)}
         className={clsx(
-          'relative group focus:outline-none transition-transform duration-300',
+          'relative group rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-ece-cyan transition-transform duration-300',
           isOpen ? 'scale-105' : 'hover:scale-110 active:scale-95'
         )}
         title="Engineering Companion (Click to navigate)"
         aria-label="Toggle engineering navigation companion"
+        aria-expanded={isOpen}
       >
         {/* Subtle Ambient Glow Ring */}
         <div className="absolute -inset-1.5 bg-gradient-to-r from-ece-cyan/30 via-transparent to-ece-cyan/20 rounded-full blur-md opacity-60 group-hover:opacity-100 transition-opacity" />

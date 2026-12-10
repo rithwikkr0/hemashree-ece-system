@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import clsx from 'clsx';
 import { useSystem, SectionId } from '../../context/SystemContext';
 import { 
@@ -32,16 +32,45 @@ const NAV_ITEMS: NavItem[] = [
 export const NavHUD: React.FC = () => {
   const { activeSection, setActiveSection, triggerAudio, reducedMotion } = useSystem();
 
+  useEffect(() => {
+    const sections = NAV_ITEMS.map(({ id }) => ({
+      id,
+      element: document.getElementById(id.toLowerCase()),
+    })).reverse();
+    let frame: number | undefined;
+
+    const updateActiveSection = () => {
+      frame = undefined;
+      if (window.scrollY > 0 && window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2) {
+        setActiveSection('TRANSMISSION');
+        return;
+      }
+
+      const activationLine = Math.max(120, window.innerHeight * 0.25);
+      const current = sections.find(
+        ({ element }) => element && element.getBoundingClientRect().top <= activationLine,
+      );
+      setActiveSection(current?.id ?? 'CORE');
+    };
+    const scheduleUpdate = () => {
+      frame ??= requestAnimationFrame(updateActiveSection);
+    };
+
+    scheduleUpdate();
+    window.addEventListener('scroll', scheduleUpdate, { passive: true });
+    window.addEventListener('resize', scheduleUpdate);
+    return () => {
+      window.removeEventListener('scroll', scheduleUpdate);
+      window.removeEventListener('resize', scheduleUpdate);
+      if (frame !== undefined) cancelAnimationFrame(frame);
+    };
+  }, [setActiveSection]);
+
   const handleNavClick = (sectionId: SectionId) => {
     triggerAudio('click');
-    setActiveSection(sectionId);
-    
-    // Smooth scroll to the corresponding section element if it exists in DOM
-    const targetId = sectionId === 'TRANSMISSION' ? 'transmission' : sectionId.toLowerCase();
-    const targetElement = document.getElementById(targetId) || (sectionId === 'TRANSMISSION' ? document.getElementById('contact') : null);
-    if (targetElement) {
-      targetElement.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth' });
-    }
+    document.getElementById(sectionId.toLowerCase())?.scrollIntoView({
+      behavior: reducedMotion ? 'instant' : 'smooth',
+    });
   };
 
   return (
@@ -49,7 +78,7 @@ export const NavHUD: React.FC = () => {
       {/* Desktop Clean Premium Navigation Bar */}
       <nav
         aria-label="Website Navigation"
-        className="hidden md:flex fixed top-5 left-1/2 -translate-x-1/2 z-50 items-center px-3 py-1.5 bg-black/80 backdrop-blur-xl border border-white/15 rounded-full shadow-[0_4px_35px_rgba(0,0,0,0.85)]"
+        className="hidden lg:flex fixed top-5 left-1/2 -translate-x-1/2 z-50 items-center px-3 py-1.5 bg-black/80 backdrop-blur-xl border border-white/15 rounded-full shadow-[0_4px_35px_rgba(0,0,0,0.85)]"
       >
         <div className="flex items-center gap-1 sm:gap-1.5">
           {NAV_ITEMS.map((item) => {
@@ -79,7 +108,7 @@ export const NavHUD: React.FC = () => {
       {/* Mobile Compact Horizontal Scroll Navigation Dock */}
       <nav
         aria-label="Mobile Navigation"
-        className="md:hidden fixed bottom-3 left-3 right-3 z-50 flex items-center justify-around px-2 py-2.5 bg-black/90 backdrop-blur-xl border border-white/10 rounded-2xl shadow-[0_4px_30px_rgba(0,0,0,0.9)]"
+        className="lg:hidden fixed bottom-[max(0.75rem,env(safe-area-inset-bottom))] left-3 right-3 z-50 flex items-center justify-around px-2 py-2.5 bg-black/90 backdrop-blur-xl border border-white/10 rounded-2xl shadow-[0_4px_30px_rgba(0,0,0,0.9)]"
       >
         {NAV_ITEMS.map((item) => {
           const isActive = activeSection === item.id;

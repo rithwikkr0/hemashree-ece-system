@@ -7,29 +7,10 @@ import { BootHUDOverlay } from './BootHUDOverlay';
 import { HeroOverlay } from './HeroOverlay';
 import { LabHUDOverlay } from './LabHUDOverlay';
 import { CinematicVideo } from '../common/CinematicVideo';
+import { WebGLBoundary } from '../common/WebGLBoundary';
 import { ASSET_PATHS, FALLBACK_HOLOGRAM_PORTRAIT } from '../../config/assets';
 
 import { Hero3DEnvironment } from './Hero3DEnvironment';
-
-// Error Boundary for WebGL compatibility
-class WebGLBoundary extends React.Component<
-  { children: React.ReactNode; fallback: React.ReactNode },
-  { hasError: boolean }
-> {
-  constructor(props: { children: React.ReactNode; fallback: React.ReactNode }) {
-    super(props);
-    this.state = { hasError: false };
-  }
-  static getDerivedStateFromError() {
-    return { hasError: true };
-  }
-  render() {
-    if (this.state.hasError) {
-      return this.props.fallback;
-    }
-    return this.props.children;
-  }
-}
 
 export const HeroCanvas: React.FC = () => {
   const { bootStage, isBooting, performanceMode, labViewMode, selectedStationId } = useSystem();

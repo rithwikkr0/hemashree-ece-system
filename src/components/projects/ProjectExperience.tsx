@@ -7,7 +7,9 @@ import { ProjectIntro } from './components/ProjectIntro';
 import { ProjectHUD } from './components/ProjectHUD';
 import { ProjectPipeline } from './components/ProjectPipeline';
 import { ProjectSummaryPanel } from './components/ProjectSummaryPanel';
+import { StaticProjectWalkthrough } from './components/StaticProjectWalkthrough';
 import { CinematicInterstitialModal } from '../common/CinematicInterstitialModal';
+import { WebGLBoundary } from '../common/WebGLBoundary';
 
 import { LifemateScene } from './scenes/LifemateScene';
 import { BhoomiMitraScene } from './scenes/BhoomiMitraScene';
@@ -105,39 +107,36 @@ export const ProjectExperience: React.FC = () => {
         onExit={handleExit}
       />
 
-      {/* Top Left Project Identification HUD */}
-      <ProjectHUD 
-        project={currentProject} 
-        onOpenCinematic={() => setCinematicModalId(getRelatedCinematicId(currentProject.id))}
-      />
+      <WebGLBoundary fallback={<StaticProjectWalkthrough project={currentProject} />}>
+        <ProjectHUD
+          project={currentProject}
+          onOpenCinematic={() => setCinematicModalId(getRelatedCinematicId(currentProject.id))}
+        />
+        <ProjectPipeline pipeline={currentProject.pipeline} />
 
-      {/* Top Right Technical Pipeline Node Stepper */}
-      <ProjectPipeline pipeline={currentProject.pipeline} />
+        <div className="absolute inset-0 z-10">
+          <Canvas
+            camera={{ position: [0, 0, 4.8], fov: 45 }}
+            dpr={dpr as [number, number]}
+            gl={{
+              powerPreference: 'high-performance',
+              antialias: performanceMode !== 'low',
+              alpha: true,
+            }}
+            className="w-full h-full"
+          >
+            <ambientLight intensity={0.4} />
+            <directionalLight position={[6, 8, 5]} intensity={1.2} />
+            <pointLight position={[0, 0, 2]} color="#00f0ff" intensity={1.2} distance={8} />
 
-      {/* Main 3D Canvas Viewport */}
-      <div className="absolute inset-0 z-10">
-        <Canvas
-          camera={{ position: [0, 0, 4.8], fov: 45 }}
-          dpr={dpr as [number, number]}
-          gl={{
-            powerPreference: 'high-performance',
-            antialias: performanceMode !== 'low',
-            alpha: true,
-          }}
-          className="w-full h-full"
-        >
-          <ambientLight intensity={0.4} />
-          <directionalLight position={[6, 8, 5]} intensity={1.2} />
-          <pointLight position={[0, 0, 2]} color="#00f0ff" intensity={1.2} distance={8} />
+            <Suspense fallback={null}>
+              {renderActiveScene()}
+            </Suspense>
+          </Canvas>
+        </div>
 
-          <Suspense fallback={null}>
-            {renderActiveScene()}
-          </Suspense>
-        </Canvas>
-      </div>
-
-      {/* Bottom Collapsible Technical Summary Panel */}
-      <ProjectSummaryPanel project={currentProject} />
+        <ProjectSummaryPanel project={currentProject} />
+      </WebGLBoundary>
     </div>
   );
 };

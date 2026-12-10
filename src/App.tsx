@@ -35,6 +35,11 @@ import {
   Play
 } from 'lucide-react';
 
+const PROJECT_GROUPS = [
+  { titleId: 'featured-projects', projects: PROJECTS_DATA.filter((project) => project.featured) },
+  { titleId: 'all-projects', projects: PROJECTS_DATA.filter((project) => !project.featured) },
+];
+
 export const App: React.FC = () => {
   const { 
     isBooting,
@@ -201,106 +206,129 @@ export const App: React.FC = () => {
             <span className="font-mono text-xs text-ece-cyan tracking-widest uppercase">
               PORTFOLIO INDEX • {PROJECTS_DATA.length} SYSTEMS
             </span>
-            <h2 className="font-tech text-3xl sm:text-4xl font-extrabold uppercase text-white">
+            <h2 id="featured-projects" className="font-tech text-3xl sm:text-4xl font-extrabold uppercase text-white">
               FEATURED PROJECTS
             </h2>
             <p className="font-sans text-sm sm:text-base text-slate-300 max-w-2xl leading-relaxed">
-              Explore the original interactive project walkthroughs and see test evidence for the recent ECE projects.
+              Explore selected ECE projects across solar power, robotics, embedded systems, and digital logic.
             </p>
+            <a
+              href="#all-projects"
+              className="inline-flex items-center gap-1.5 text-sm text-ece-cyan hover:underline"
+            >
+              Browse all projects <ArrowRight className="w-4 h-4" aria-hidden="true" />
+            </a>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {PROJECTS_DATA.map((project) => (
-              <div
-                key={project.id}
-                data-project-id={project.id}
-                className="p-6 sm:p-7 bg-black/40 hover:bg-black/70 border border-white/10 hover:border-white/25 rounded-2xl transition-all duration-300 flex flex-col justify-between space-y-5 group"
-              >
-                <div className="space-y-3">
-                  <div className="flex items-center justify-between">
-                    <span className="font-mono text-xs text-ece-cyan tracking-wider">
-                      {project.domain}
-                    </span>
-                    <span className="font-mono text-[10px] text-slate-500">
-                      PRJ {String(project.order).padStart(2, '0')}
-                    </span>
-                  </div>
-
-                  <h3 className="font-tech text-xl sm:text-2xl font-bold text-white uppercase group-hover:text-white transition-colors">
-                    {project.title}
-                  </h3>
-
-                  <p className="font-sans text-sm text-slate-300 leading-relaxed">
-                    {project.subtitle}
+          {PROJECT_GROUPS.map(({ titleId, projects }) => (
+            <section key={titleId} aria-labelledby={titleId} className="space-y-6">
+              {titleId === 'all-projects' && (
+                <div className="space-y-2 pt-6 border-t border-white/10">
+                  <h2 id={titleId} className="scroll-mt-24 font-tech text-2xl sm:text-3xl font-extrabold uppercase text-white">
+                    ALL PROJECTS
+                  </h2>
+                  <p className="font-sans text-sm text-slate-300">
+                    Browse the other {projects.length} projects, including interactive walkthroughs and test reports.
                   </p>
-
-                  {project.evidence && (
-                    <p className="font-sans text-sm text-slate-300 leading-relaxed">{project.evidence.result}</p>
-                  )}
-                  {!project.modelType && (
-                    <p className="font-mono text-xs text-ece-cyan">{project.status} • {project.category}</p>
-                  )}
-                  {project.evidence?.image && (
-                    <img src={project.evidence.image} alt={project.evidence.alt}
-                      className="w-full h-auto rounded-xl border border-white/10" loading="lazy" />
-                  )}
-                  {/* Clean Technologies */}
-                  <div className="flex flex-wrap gap-1.5 pt-1">
-                    {project.techStack.slice(0, 5).map((tech) => (
-                      <span
-                        key={tech}
-                        className="px-2.5 py-0.5 bg-white/5 border border-white/10 rounded-full font-mono text-[11px] text-slate-400"
-                      >
-                        {tech}
-                      </span>
-                    ))}
-                  </div>
                 </div>
-
-                {/* Clean Actions */}
-                <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-white/5">
-                  {project.modelType ? (
-                  <button
-                    onClick={() => handleLaunchProject(project.id)}
-                    className="px-5 py-2.5 bg-white text-black hover:bg-slate-200 font-sans font-semibold text-xs tracking-wider uppercase rounded-full transition-all flex items-center gap-2 shadow-[0_0_12px_rgba(255,255,255,0.15)] hover:shadow-[0_0_20px_rgba(255,255,255,0.3)] hover:scale-[1.02] active:scale-[0.98]"
+              )}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                {projects.map((project) => (
+                  <div
+                    key={project.id}
+                    data-project-id={project.id}
+                    className="p-6 sm:p-7 bg-black/40 hover:bg-black/70 border border-white/10 hover:border-white/25 rounded-2xl transition-all duration-300 flex flex-col justify-between space-y-5 group"
                   >
-                    <span>EXPLORE →</span>
-                  </button>
-                  ) : project.evidence ? (
-                    <a href={project.evidence.url} target="_blank" rel="noopener noreferrer"
-                      className="px-5 py-2.5 bg-white text-black hover:bg-slate-200 font-sans font-semibold text-xs tracking-wider uppercase rounded-full transition-all flex items-center gap-2">
-                      Test evidence <ExternalLink className="w-3 h-3" aria-hidden="true" />
-                    </a>
-                  ) : null}
+                    <div className="space-y-3">
+                      <div className="flex items-center justify-between">
+                        <span className="font-mono text-xs text-ece-cyan tracking-wider">
+                          {project.domain}
+                        </span>
+                        <span className="font-mono text-[10px] text-slate-500">
+                          PRJ {String(project.order).padStart(2, '0')}
+                        </span>
+                      </div>
 
-                  <div className="flex items-center gap-3 font-mono text-xs">
-                    {project.links.github && (
-                      <a
-                        href={project.links.github}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="text-slate-400 hover:text-white flex items-center gap-1 transition-colors"
-                      >
-                        <Github className="w-3.5 h-3.5" />
-                        <span>{project.links.github === 'https://github.com/Hemashreebm' ? 'GITHUB PROFILE' : 'CODE'}</span>
-                      </a>
-                    )}
-                    {project.links.live && (
-                      <a
-                        href={project.links.live}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="text-ece-cyan hover:text-cyan-300 flex items-center gap-1 transition-colors"
-                      >
-                        <span>LIVE</span>
-                        <ExternalLink className="w-3 h-3" />
-                      </a>
-                    )}
+                      <h3 className="font-tech text-xl sm:text-2xl font-bold text-white uppercase group-hover:text-white transition-colors">
+                        {project.title}
+                      </h3>
+
+                      <p className="font-sans text-sm text-slate-300 leading-relaxed">
+                        {project.subtitle}
+                      </p>
+
+                      {project.evidence && (
+                        <p className="font-sans text-sm text-slate-300 leading-relaxed">{project.evidence.result}</p>
+                      )}
+                      {!project.modelType && (
+                        <p className="font-mono text-xs text-ece-cyan">{project.status} • {project.category}</p>
+                      )}
+                      {project.evidence?.image && (
+                        <img src={project.evidence.image} alt={project.evidence.alt}
+                          className="w-full h-auto rounded-xl border border-white/10" loading="lazy" />
+                      )}
+                      {/* Clean Technologies */}
+                      <div className="flex flex-wrap gap-1.5 pt-1">
+                        {project.techStack.slice(0, 5).map((tech) => (
+                          <span
+                            key={tech}
+                            className="px-2.5 py-0.5 bg-white/5 border border-white/10 rounded-full font-mono text-[11px] text-slate-400"
+                          >
+                            {tech}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+
+                    {/* Clean Actions */}
+                    <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-white/5">
+                      {project.modelType && (
+                        <button
+                          onClick={() => handleLaunchProject(project.id)}
+                          className="px-5 py-2.5 bg-white text-black hover:bg-slate-200 font-sans font-semibold text-xs tracking-wider uppercase rounded-full transition-all flex items-center gap-2 shadow-[0_0_12px_rgba(255,255,255,0.15)] hover:shadow-[0_0_20px_rgba(255,255,255,0.3)] hover:scale-[1.02] active:scale-[0.98]"
+                        >
+                          <span>EXPLORE →</span>
+                        </button>
+                      )}
+                      {project.evidence && (
+                        <a href={project.evidence.url} target="_blank" rel="noopener noreferrer"
+                          className={project.modelType
+                            ? 'text-ece-cyan hover:text-cyan-300 flex items-center gap-1.5 text-xs font-mono transition-colors'
+                            : 'px-5 py-2.5 bg-white text-black hover:bg-slate-200 font-sans font-semibold text-xs tracking-wider uppercase rounded-full transition-all flex items-center gap-2'}>
+                          Test evidence <ExternalLink className="w-3 h-3" aria-hidden="true" />
+                        </a>
+                      )}
+
+                      <div className="flex items-center gap-3 font-mono text-xs">
+                        {project.links.github && (
+                          <a
+                            href={project.links.github}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="text-slate-400 hover:text-white flex items-center gap-1 transition-colors"
+                          >
+                            <Github className="w-3.5 h-3.5" />
+                            <span>CODE</span>
+                          </a>
+                        )}
+                        {project.links.live && (
+                          <a
+                            href={project.links.live}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="text-ece-cyan hover:text-cyan-300 flex items-center gap-1 transition-colors"
+                          >
+                            <span>LIVE</span>
+                            <ExternalLink className="w-3 h-3" />
+                          </a>
+                        )}
+                      </div>
+                    </div>
                   </div>
-                </div>
+                ))}
               </div>
-            ))}
-          </div>
+            </section>
+          ))}
         </section>
 
         <SectionDivider variant="waveform" />

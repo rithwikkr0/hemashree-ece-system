@@ -67,34 +67,40 @@ export const ArchiveCredentialsSection: React.FC = () => {
         </p>
       </div>
 
-      {/* 1. Large Clean MASTER RESUME Card */}
+      {/* Resume versions */}
       <div className="p-8 sm:p-10 bg-black/50 border border-white/15 rounded-3xl backdrop-blur-xl flex flex-col lg:flex-row items-start lg:items-center justify-between gap-8">
         <div className="space-y-2 max-w-2xl">
           <div className="flex items-center gap-2">
             <span className="font-mono text-xs text-ece-cyan tracking-widest uppercase block">
-              OFFICIAL MASTER RESUME • PDF
-            </span>
-            <span className="px-2 py-0.5 bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 font-mono text-[10px] rounded-full">
-              ATS-OPTIMIZED
+              INTERNSHIP RESUME • PDF
             </span>
           </div>
           <h3 className="font-tech text-2xl sm:text-3xl font-extrabold text-white uppercase">
-            HEMASHREE B M — MASTER CURRICULUM VITAE
+            HEMASHREE B M — ECE RESUME
           </h3>
           <p className="font-sans text-sm text-slate-300 leading-relaxed">
-            Standardized technical master resume detailing verified B.Tech ECE coursework, hardware projects, hackathons, and certified competencies. Fully parsed for modern applicant tracking systems.
+            Current resume for ECE internship applications, with coursework, engineering projects, and technical experience.
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3 flex-shrink-0">
+        <div className="flex flex-wrap items-center gap-3">
+          <a
+            href={ASSET_PATHS.resume.pdfPath}
+            download
+            className="px-5 py-3 bg-white text-black font-sans font-semibold text-xs tracking-wider uppercase rounded-full hover:bg-slate-200 transition-all shadow-[0_0_15px_rgba(255,255,255,0.15)] flex items-center gap-2"
+          >
+            <Download className="w-4 h-4" aria-hidden="true" />
+            <span>DOWNLOAD ECE RESUME</span>
+          </a>
+
           <a
             href={ASSET_PATHS.resume.masterAtsPath}
             target="_blank"
             rel="noopener noreferrer"
-            className="px-5 py-3 bg-white text-black font-sans font-semibold text-xs tracking-wider uppercase rounded-full hover:bg-slate-200 transition-all shadow-[0_0_15px_rgba(255,255,255,0.15)] flex items-center gap-2"
+            className="px-5 py-3 bg-black/60 hover:bg-white/10 text-white font-sans font-medium text-xs tracking-wider uppercase rounded-full border border-white/20 hover:border-white/40 transition-all flex items-center gap-2"
           >
-            <Eye className="w-4 h-4" />
-            <span>VIEW ATS RESUME</span>
+            <Eye className="w-4 h-4 text-ece-cyan" aria-hidden="true" />
+            <span>VIEW MASTER ATS RESUME</span>
           </a>
 
           <a
@@ -105,16 +111,6 @@ export const ArchiveCredentialsSection: React.FC = () => {
           >
             <Eye className="w-4 h-4 text-ece-cyan" />
             <span>VIEW PROFILE CV</span>
-          </a>
-
-          <a
-            href={ASSET_PATHS.resume.masterAtsPath}
-            download="Hemashree_BM_Master_ATS_Resume.pdf"
-            className="px-4 py-3 bg-white/5 hover:bg-white/15 text-slate-300 hover:text-white font-mono text-xs tracking-wider uppercase rounded-full border border-white/10 hover:border-white/20 transition-all flex items-center gap-1.5"
-            title="Download Master ATS Resume"
-          >
-            <Download className="w-3.5 h-3.5" />
-            <span>DOWNLOAD</span>
           </a>
         </div>
       </div>

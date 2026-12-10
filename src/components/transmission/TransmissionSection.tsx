@@ -52,7 +52,7 @@ export const TransmissionSection: React.FC = () => {
       id: 'resume',
       label: 'ECE RESUME',
       value: 'Hemashree_BM_ECE_Resume.pdf',
-      description: 'ATS-optimized master curriculum vitae',
+      description: 'Current resume for ECE internships',
       href: ASSET_PATHS.resume.pdfPath,
       icon: FileText,
       isExternal: true,

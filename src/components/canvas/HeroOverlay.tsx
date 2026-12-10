@@ -1,26 +1,26 @@
 import React from 'react';
 import { useSystem } from '../../context/SystemContext';
 import { ASSET_PATHS } from '../../config/assets';
-import { ArrowRight, ChevronDown } from 'lucide-react';
+import { ArrowRight, ChevronDown, Download } from 'lucide-react';
 
 export const HeroOverlay: React.FC = () => {
-  const { isBooting, triggerAudio } = useSystem();
-
-  if (isBooting) return null;
+  const { isBooting, reducedMotion, triggerAudio } = useSystem();
 
   const scrollToProfile = () => {
     triggerAudio('click');
-    document.getElementById('profile')?.scrollIntoView({ behavior: 'smooth' });
+    document.getElementById('profile')?.scrollIntoView({ behavior: reducedMotion ? 'instant' : 'smooth' });
   };
 
   const scrollToProjects = () => {
     triggerAudio('click');
-    document.getElementById('projects')?.scrollIntoView({ behavior: 'smooth' });
+    document.getElementById('projects')?.scrollIntoView({ behavior: reducedMotion ? 'instant' : 'smooth' });
   };
 
   // Magnetic cursor state for title
   const [titleOffset, setTitleOffset] = React.useState({ x: 0, y: 0 });
   const [isTitleHovered, setIsTitleHovered] = React.useState(false);
+
+  if (isBooting) return null;
 
   const handleTitleMouseMove = (e: React.MouseEvent<HTMLHeadingElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
@@ -96,6 +96,15 @@ export const HeroOverlay: React.FC = () => {
             >
               <span>VIEW PROJECTS</span>
             </button>
+
+            <a
+              href={ASSET_PATHS.resume.pdfPath}
+              download
+              className="px-5 sm:px-6 py-2.5 sm:py-3 bg-black/50 hover:bg-ece-cyan/10 text-ece-cyan font-sans font-semibold text-xs sm:text-sm tracking-wide rounded-full border border-ece-cyan/40 hover:border-ece-cyan transition-colors flex items-center gap-2"
+            >
+              <Download className="w-4 h-4" aria-hidden="true" />
+              <span>DOWNLOAD ECE RESUME</span>
+            </a>
           </div>
         </div>
 
