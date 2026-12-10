@@ -32,10 +32,10 @@ export const EngineeringCompanionBot: React.FC = () => {
 
   return (
     <div className={clsx(
-      'fixed right-5 lg:bottom-7 lg:right-7 z-40 select-none pointer-events-auto',
+      'fixed right-5 lg:right-7 z-40 select-none pointer-events-auto',
       selectedStationId || labViewMode !== 'LAB_OVERVIEW'
-        ? 'bottom-[calc(9rem+env(safe-area-inset-bottom))]'
-        : 'bottom-[calc(6rem+env(safe-area-inset-bottom))]',
+        ? 'bottom-[calc(9rem+env(safe-area-inset-bottom))] lg:bottom-20'
+        : 'bottom-[calc(6rem+env(safe-area-inset-bottom))] lg:bottom-7',
     )}>
       {/* Small Clean Pop-up Navigation Menu */}
       {isOpen && (

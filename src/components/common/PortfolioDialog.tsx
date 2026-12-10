@@ -31,6 +31,7 @@ export const PortfolioDialog = ({
       className={className}
       data-lenis-prevent
       onCancel={(event) => {
+        if (event.target !== event.currentTarget) return;
         event.preventDefault();
         onClose();
       }}
