@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { CERTIFICATIONS_DATA } from '../../data/certifications';
 import { EDUCATION_RECORDS } from '../../data/education';
 import { Certification } from '../../types';
@@ -28,6 +28,7 @@ export const ArchiveCredentialsSection: React.FC = () => {
   const { triggerAudio } = useSystem();
   const [activeCategory, setActiveCategory] = useState<string>('ALL');
   const [selectedCert, setSelectedCert] = useState<Certification | null>(null);
+  const certTrigger = useRef<HTMLElement | null>(null);
 
   // Filter certifications cleanly
   const filteredCerts = activeCategory === 'ALL'
@@ -39,9 +40,15 @@ export const ArchiveCredentialsSection: React.FC = () => {
         return cat.includes(activeCategory);
       });
 
-  const handleOpenCert = (cert: Certification) => {
+  const handleOpenCert = (cert: Certification, trigger: HTMLElement) => {
+    certTrigger.current = trigger;
     triggerAudio('click');
     setSelectedCert(cert);
+  };
+
+  const handleCloseCert = () => {
+    setSelectedCert(null);
+    requestAnimationFrame(() => certTrigger.current?.focus());
   };
 
   return (
@@ -193,7 +200,15 @@ export const ArchiveCredentialsSection: React.FC = () => {
           {filteredCerts.map((cert) => (
             <div
               key={cert.id}
-              onClick={() => handleOpenCert(cert)}
+              role="button"
+              tabIndex={0}
+              onClick={(event) => handleOpenCert(cert, event.currentTarget)}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter' || event.key === ' ') {
+                  event.preventDefault();
+                  handleOpenCert(cert, event.currentTarget);
+                }
+              }}
               className="p-5 bg-black/40 hover:bg-black/70 border border-white/10 hover:border-white/30 rounded-2xl transition-all duration-300 cursor-pointer flex flex-col justify-between space-y-3 group"
             >
               <div className="space-y-1.5">
@@ -223,9 +238,28 @@ export const ArchiveCredentialsSection: React.FC = () => {
       {/* Certification Detail Modal */}
       {selectedCert && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-fade-in">
-          <div className="relative w-full max-w-lg bg-ece-obsidian border border-white/20 rounded-2xl p-6 sm:p-8 space-y-5 shadow-2xl">
+          <div role="dialog" aria-modal="true" aria-label={selectedCert.title}
+            onKeyDown={(event) => {
+              if (event.key === 'Escape') {
+                event.stopPropagation();
+                handleCloseCert();
+              } else if (event.key === 'Tab') {
+                const controls = event.currentTarget.querySelectorAll<HTMLElement>('button, a[href]');
+                const first = controls[0];
+                const last = controls[controls.length - 1];
+                if (event.shiftKey && document.activeElement === first) {
+                  event.preventDefault();
+                  last.focus();
+                } else if (!event.shiftKey && document.activeElement === last) {
+                  event.preventDefault();
+                  first.focus();
+                }
+              }
+            }}
+            className="relative w-full max-w-lg bg-ece-obsidian border border-white/20 rounded-2xl p-6 sm:p-8 space-y-5 shadow-2xl">
             <button
-              onClick={() => setSelectedCert(null)}
+              autoFocus
+              onClick={handleCloseCert}
               className="absolute top-5 right-5 text-slate-400 hover:text-white transition-colors p-1"
               aria-label="Close"
             >
