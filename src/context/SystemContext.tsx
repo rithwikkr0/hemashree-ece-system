@@ -7,7 +7,6 @@ export type SectionId =
   | 'PROFILE' 
   | 'LAB' 
   | 'PROJECTS' 
-  | 'SIGNALS' 
   | 'MISSIONS' 
   | 'ARCHIVE' 
   | 'TRANSMISSION';

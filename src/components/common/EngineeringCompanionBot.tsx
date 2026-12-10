@@ -72,14 +72,6 @@ export const EngineeringCompanionBot: React.FC = () => {
               <ArrowRight className="w-3 h-3 text-ece-cyan group-hover:translate-x-0.5 transition-transform" />
             </button>
 
-            <button
-              onClick={() => handleNavigate('signals')}
-              className="w-full px-3 py-2 bg-white/5 hover:bg-white/10 border border-white/10 hover:border-white/25 rounded-xl text-left font-mono text-xs text-white transition-all flex items-center justify-between group"
-            >
-              <span>DSP LAB</span>
-              <ArrowRight className="w-3 h-3 text-ece-cyan group-hover:translate-x-0.5 transition-transform" />
-            </button>
-
             <a
               href={ASSET_PATHS.resume.pdfPath}
               target="_blank"

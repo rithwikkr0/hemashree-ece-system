@@ -10,7 +10,6 @@ import { SystemBadge } from './components/common/SystemBadge';
 import { StatusIndicator } from './components/common/StatusIndicator';
 import { LAB_STATIONS_DATA } from './data/labStations';
 import { PROJECTS_DATA } from './data/projects';
-import { DspInlineSection } from './components/dsp/DspInlineSection';
 import { SystemProfileSection } from './components/profile/SystemProfileSection';
 import { SystemCapabilitiesSection } from './components/skills/SystemCapabilitiesSection';
 import { MissionControlSection } from './components/missions/MissionControlSection';
@@ -333,22 +332,17 @@ export const App: React.FC = () => {
 
         <SectionDivider variant="waveform" />
 
-        {/* SECTION 05: SIGNALS // DSP INTERACTIVE ENVIRONMENT (PHASE 5) */}
-        <DspInlineSection />
-
-        <SectionDivider variant="signal" />
-
-        {/* SECTION 06: MISSIONS // HACKATHON & FIELD MISSIONS (PHASE 6) */}
+        {/* SECTION 05: MISSIONS // HACKATHON & FIELD MISSIONS */}
         <MissionControlSection />
 
         <SectionDivider variant="minimal" />
 
-        {/* SECTION 07: ARCHIVE // CREDENTIALS & ACADEMIC DOSSIER (PHASE 6) */}
+        {/* SECTION 06: ARCHIVE // CREDENTIALS & ACADEMIC DOSSIER */}
         <ArchiveCredentialsSection />
 
         <SectionDivider variant="waveform" />
 
-        {/* SECTION 08: TRANSMISSION // DIRECT COMMUNICATIONS (PHASE 6) */}
+        {/* SECTION 07: TRANSMISSION // DIRECT COMMUNICATIONS */}
         <TransmissionSection />
 
       </div>

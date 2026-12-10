@@ -6,7 +6,6 @@ import {
   UserCheck, 
   Wrench, 
   Layers, 
-  Activity, 
   Compass, 
   Award, 
   Send 
@@ -23,7 +22,6 @@ const NAV_ITEMS: NavItem[] = [
   { id: 'PROFILE', label: 'PROFILE', icon: UserCheck },
   { id: 'LAB', label: 'LAB', icon: Wrench },
   { id: 'PROJECTS', label: 'PROJECTS', icon: Layers },
-  { id: 'SIGNALS', label: 'SIGNALS', icon: Activity },
   { id: 'MISSIONS', label: 'MISSIONS', icon: Compass },
   { id: 'ARCHIVE', label: 'ARCHIVE', icon: Award },
   { id: 'TRANSMISSION', label: 'CONTACT', icon: Send },

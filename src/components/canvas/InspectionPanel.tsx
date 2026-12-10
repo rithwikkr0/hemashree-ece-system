@@ -5,7 +5,7 @@ import { LabObject } from '../../types/lab';
 import { TechCorner } from '../common/TechCorner';
 import { StatusIndicator } from '../common/StatusIndicator';
 import { GlitchText } from '../common/GlitchText';
-import { X, ArrowLeft, ExternalLink, Cpu, Activity } from 'lucide-react';
+import { X, ArrowLeft, ExternalLink, Cpu } from 'lucide-react';
 
 export const InspectionPanel: React.FC = () => {
   const { 
@@ -110,24 +110,6 @@ export const InspectionPanel: React.FC = () => {
           </div>
 
           <div className="flex items-center gap-2">
-            {targetObject.id === 'oscilloscope' && (
-              <button
-                onClick={() => {
-                  triggerAudio('boot');
-                  handleClose();
-                  setTimeout(() => {
-                    const el = document.getElementById('signals');
-                    if (el) el.scrollIntoView({ behavior: 'smooth' });
-                  }, 100);
-                }}
-                className="flex items-center gap-1 px-3 py-1.5 bg-purple-500/20 hover:bg-purple-500/30 border border-purple-500/60 text-purple-300 rounded transition-colors text-[10px] font-bold shadow-[0_0_10px_rgba(168,85,247,0.2)]"
-                title="Scroll down to Section 05: Dedicated Signal & DSP Interactive Lab"
-              >
-                <span>OPEN DSP LAB</span>
-                <Activity className="w-3 h-3" />
-              </button>
-            )}
-
             {targetObject.relatedProjectSlug && (
               <button
                 onClick={() => {

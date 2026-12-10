@@ -7,7 +7,7 @@ import { Sliders, Activity, BarChart2 } from 'lucide-react';
 import clsx from 'clsx';
 
 export const DigitalAudioFilterScene: React.FC = () => {
-  const { triggerAudio, setSelectedProjectId } = useSystem();
+  const { triggerAudio } = useSystem();
   const [filterType, setFilterType] = useState<'RAW' | 'FIR' | 'IIR'>('FIR');
   const [domainView, setDomainView] = useState<'TIME' | 'FREQUENCY'>('TIME');
 
@@ -214,20 +214,6 @@ export const DigitalAudioFilterScene: React.FC = () => {
             </div>
           </div>
 
-          {/* Cross-Link to Complete DSP Lab (Phase 5) */}
-          <button
-            onClick={() => {
-              triggerAudio('boot');
-              setSelectedProjectId(null);
-              setTimeout(() => {
-                const el = document.getElementById('signals');
-                if (el) el.scrollIntoView({ behavior: 'smooth' });
-              }, 120);
-            }}
-            className="w-full mt-1.5 py-1 px-2 bg-ece-cyan/20 hover:bg-ece-cyan/30 border border-ece-cyan/50 text-ece-cyan rounded text-[9px] font-mono font-bold transition-colors flex items-center justify-center gap-1 shadow-[0_0_10px_rgba(0,240,255,0.2)]"
-          >
-            <span>OPEN DEDICATED DSP LAB SUITE →</span>
-          </button>
         </div>
       </Html>
     </group>
